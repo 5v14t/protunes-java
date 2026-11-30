@@ -1,6 +1,5 @@
 package com._5v14t.protunes.ui.components;
 
-import com._5v14t.protunes.be.Song;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
@@ -12,10 +11,17 @@ import javafx.scene.layout.StackPane;
 
 import java.io.IOException;
 
-public class SectionView extends StackPane {
+/**
+ * Creating a Section view class the represents a section in UI.
+ * A section view holds in itself a title of the section, a list of items of a specific type T,
+ * and a button to add elements to the list.
+ * Type T defines what specific type of object the list is going to hold.
+ * @param <T> what type the listview will show.
+ */
+public class SectionView<T> extends StackPane {
     @FXML private Label             lblSectionTitle;
     @FXML private Label             lblItemsInSection;
-    @FXML private ListView<Song>    lstSection;
+    @FXML private ListView<T>       lstSection;
     @FXML private Button            btnAdd;
 
     public SectionView() {
@@ -31,11 +37,6 @@ public class SectionView extends StackPane {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-    }
-
-    @FXML
-    private void initialize() {
-        lstSection.setCellFactory(listView -> new SongCell());
     }
 
     public void setTitle(String title) {
@@ -62,7 +63,7 @@ public class SectionView extends StackPane {
         return btnAdd.isVisible();
     }
 
-    public ListView<Song> getListView () {
+    public ListView<T> getListView () {
         return lstSection;
     }
 
