@@ -28,9 +28,17 @@ public class ProTunesController {
 
     // TODO
     public void addSong() {
-        // bring the file manager, asking for a file
-        // open fxml window for editing the metadata
-        // save to the list
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("ImportSong.fxml"));
+        try {
+            Scene scene = new Scene(loader.load());
+            Stage stage = new Stage();
+            stage.setScene(scene);
+            stage.initOwner(sectionSongs.getScene().getWindow());
+            stage.showAndWait();
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
 

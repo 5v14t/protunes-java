@@ -11,12 +11,18 @@ public class Song {
     private File file;
     private double durationSeconds;
     private BufferedImage artwork;
-    private final int id;
+    private int id;
 
 
     // Constructor
     public Song(int id, String title, String artist, String genre) {
         this.id = id;
+        this.title = title;
+        this.artist = artist;
+        this.genre = genre;
+    }
+
+    public Song(String title, String artist, String genre) {
         this.title = title;
         this.artist = artist;
         this.genre = genre;
