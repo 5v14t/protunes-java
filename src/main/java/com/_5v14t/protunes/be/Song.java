@@ -9,7 +9,6 @@ public class Song {
     private String artist;
     private String genre;
     private File file;
-    private double durationSeconds;
     private BufferedImage artwork;
     private int id;
 
@@ -33,7 +32,6 @@ public class Song {
     public String getTitle() {return title;}
     public String getArtist() {return artist;}
     public String getGenre() {return genre;}
-    public double getDuration() {return durationSeconds;}
     public File getFile() {return file;}
     public BufferedImage getArtwork() {return artwork;}
 
@@ -44,7 +42,6 @@ public class Song {
     public void setTitle(String title) {this.title = title;}
     public void setArtist(String artist) {this.artist = artist;}
     public void setGenre(String genre) {this.genre = genre;}
-    public void setDuration(int duration) {this.durationSeconds = duration;}
     public void setFile(Path path) {this.file = new File(path.toString());}
     public void setArtwork(BufferedImage artwork) {this.artwork = artwork;}
 
@@ -54,9 +51,12 @@ public class Song {
         return title + " - " + artist;
     }
 
+    // TODO
     public String getFormattedDuration() {
+        return "";
+        /*
         double minutes = durationSeconds / 60;
         double seconds = durationSeconds % 60;
-        return String.format("%d:%02d", minutes, seconds);
+        return String.format("%d:%02d", minutes, seconds);*/
     }
 }
