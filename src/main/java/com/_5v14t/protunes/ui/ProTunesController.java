@@ -1,6 +1,8 @@
 package com._5v14t.protunes.ui;
 
+import com._5v14t.protunes.bll.PlaylistManager;
 import com._5v14t.protunes.ui.components.SectionView;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -14,10 +16,14 @@ public class ProTunesController {
     @FXML
     private SectionView sectionSongs;
 
+    PlaylistManager pm = new PlaylistManager();
+
+
     @FXML
     private void initialize() {
         sectionPlaylists.setAddAction(event -> createPlaylist());
         sectionSongs.setAddAction(event -> addSong());
+
     }
 
     // TODO
@@ -27,13 +33,12 @@ public class ProTunesController {
         // save to the list
     }
 
+
     // TODO
     public void createPlaylist() {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("CreatePlaylist.fxml"));
         try {
             Scene scene = new Scene(loader.load());
-            CreatePlaylistController controller = loader.getController();
-            controller.setMainController(this);
             Stage stage = new Stage();
             stage.setScene(scene);
             stage.initOwner(sectionPlaylists.getScene().getWindow());
