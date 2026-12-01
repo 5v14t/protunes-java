@@ -43,9 +43,9 @@ public class PlayerManager {
         player.pause();
     }
 
-    public void setSong (ObjectProperty<Song> song) {
+    public void setSong (Song song) {
         if (song == null) return;
-        this.currentSong = song;
+        this.currentSong.set(song);
     }
 
     public StringProperty titleProperty() {
@@ -68,7 +68,11 @@ public class PlayerManager {
         return artwork;
     }
 
-    public MediaPlayer getPlayer() {
-        return player;
+    public void seek(Duration seekTime) {
+        player.seek(seekTime);
+    }
+
+    public ReadOnlyObjectProperty<MediaPlayer.Status> statusProperty() {
+        return player.statusProperty();
     }
 }

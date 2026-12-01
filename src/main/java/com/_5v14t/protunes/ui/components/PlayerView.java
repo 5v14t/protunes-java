@@ -68,10 +68,10 @@ public class PlayerView extends HBox {
         );
         sldProgressBar.valueChangingProperty().addListener(
             (observable, wasChanging, isChanging) ->  {
-                if (!isChanging) player.getPlayer().seek(Duration.millis(sldProgressBar.getValue()));
+                if (!isChanging) player.seek(Duration.millis(sldProgressBar.getValue()));
             }
         );
-        player.getPlayer().statusProperty().addListener(
+        player.statusProperty().addListener(
                 (observable, oldStatus, newStatus) -> {
                     if (newStatus == MediaPlayer.Status.PLAYING) btnPlayPause.setText("\uDBC0\uDE86");
                     else btnPlayPause.setText("\uDBC0\uDE84");
