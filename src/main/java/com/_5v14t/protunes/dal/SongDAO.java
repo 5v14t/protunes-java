@@ -1,5 +1,6 @@
 package com._5v14t.protunes.dal;
 
+import com._5v14t.protunes.be.Playlist;
 import com._5v14t.protunes.be.Song;
 
 import java.sql.*;
@@ -125,6 +126,39 @@ public class SongDAO {
             throw new RuntimeException(e);
         }
         return songs;
+    }
+
+    public void newLink(Playlist playlist, Song song) {
+        String sql = "INSERT INTO PlaylistSongs (PlaylistID, SongID) VALUES (?, ?)";
+
+        try (Connection conn = cm.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            ps.setInt(1, playlist.getId());
+            ps.setInt(2, song.getId());
+
+            ps.executeUpdate();
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
+
+    public void removeLink(Playlist pl, Song song) {
+        String sql = "DELETE FROM PlaylistSongs WHERE PlaylistID = ? AND SongID = ?";
+
+        try (Connection conn = cm.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, pl.getId());
+            ps.setInt(2, song.getId());
+
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
     }
 
 

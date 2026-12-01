@@ -21,7 +21,7 @@
             <children>
                 <SectionView fx:id="sectionPlaylists" title="Playlists" HBox.hgrow="ALWAYS" buttonText="Create"/>
                 <SectionView fx:id="sectionPlaylist" showButton="false" title="Playlist Name" HBox.hgrow="ALWAYS" />
-                <Button fx:id="btnAddSongToPlaylist" cache="true" ellipsisString="" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefWidth="30.0" style="-fx-background-color: #7B7B98; -fx-background-radius: 7;" text="􀄪" textOverrun="LEADING_WORD_ELLIPSIS" HBox.hgrow="NEVER">
+                <Button fx:id="btnAddSongToPlaylist" onAction="#addSongToPlaylist" cache="true" ellipsisString="" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefWidth="30.0" style="-fx-background-color: #7B7B98; -fx-background-radius: 7;" text="􀄪" textOverrun="LEADING_WORD_ELLIPSIS" HBox.hgrow="NEVER">
                <font>
                   <Font name="SF Pro Text Bold" size="11.0" />
                </font></Button>

@@ -92,12 +92,12 @@ public class PlaylistDAO {
         return playlists;
     }
 
-    public void updatePlaylistDb(Playlist playlist) {
+    public void updatePlaylistDb(Playlist playlist, String newName) {
         String sql = "UPDATE Playlists SET Name = ? WHERE Id = ?";
 
         try (Connection conn = cm.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, playlist.getName());
+            ps.setString(1, newName);
             ps.setInt(2, playlist.getId());
 
             ps.executeUpdate();

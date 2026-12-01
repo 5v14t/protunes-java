@@ -1,11 +1,18 @@
 package com._5v14t.protunes.ui;
 
+import com._5v14t.protunes.be.Playlist;
+import com._5v14t.protunes.be.Song;
 import com._5v14t.protunes.bll.PlaylistManager;
+import com._5v14t.protunes.bll.SongManager;
 import com._5v14t.protunes.ui.components.SectionView;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.MenuItem;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -15,18 +22,99 @@ public class ProTunesController {
     private SectionView sectionPlaylists;
     @FXML
     private SectionView sectionSongs;
+    @FXML
+    private SectionView sectionPlaylist;
 
+    Playlist selectedPlaylist;
     PlaylistManager pm = new PlaylistManager();
+    SongManager sm = new SongManager();
+
 
 
     @FXML
     private void initialize() {
         sectionPlaylists.setAddAction(event -> createPlaylist());
         sectionSongs.setAddAction(event -> addSong());
+        sectionPlaylists.getListView().getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, newPlaylist) -> {
+            showPlaylist((Playlist) newPlaylist);
+        });
+
+        setupContextMenus();
+        updateLists();
+
+    }
+    // Add context menu for the Playlist view
+    private void setupContextMenus() {
+        // FOR PLAYLISTS
+        ContextMenu plMenu = new ContextMenu();
+        MenuItem delete = new MenuItem("Delete");
+        MenuItem rename = new MenuItem("Rename");
+        plMenu.getItems().add(delete);
+        plMenu.getItems().add(rename);
+        delete.setOnAction(event -> {
+            Object selected = sectionPlaylists.getListView().getSelectionModel().getSelectedItem();
+            if (selected instanceof Playlist playlist) {
+                deletePlaylist(playlist);
+            }});
+        rename.setOnAction(event -> {
+            Object selected = sectionPlaylists.getListView().getSelectionModel().getSelectedItem();
+            if (selected instanceof Playlist playlist) {
+                renamePlaylist();
+            }});
+        sectionPlaylists.getListView().setContextMenu(plMenu);
+
+        // FOR SONGS ON PLAYLIST
+        ContextMenu linkMenu = new ContextMenu();
+        MenuItem deleteLink = new MenuItem("Delete");
+        linkMenu.getItems().add(deleteLink);
+        deleteLink.setOnAction(event -> {
+            Object selected = sectionPlaylist.getListView().getSelectionModel().getSelectedItem();
+            if (selected instanceof Song song) {
+                removeFromPlaylist(song);
+            }});
+        sectionPlaylist.getListView().setContextMenu(linkMenu);
+
+
+
+
+
 
     }
 
-    // TODO
+
+
+    public void updateLists(){
+        sectionPlaylists.getListView().setItems(FXCollections.observableArrayList(pm.getPlaylists()));
+        sectionSongs.getListView().setItems(FXCollections.observableArrayList(sm.getAllSongs()));
+    }
+
+    // METHODS REGARDING SONGS ON PLAYLISTS
+    public void addSongToPlaylist(){
+        if(selectedPlaylist != null && sectionSongs.getListView().getSelectionModel().getSelectedItem() instanceof Song) {
+            Song song = (Song) sectionSongs.getListView().getSelectionModel().getSelectedItem();
+            sm.addSongtoPlaylist(selectedPlaylist, song);
+            showPlaylist(selectedPlaylist);
+        }
+    }
+
+    public void removeFromPlaylist(Song song){
+        if(selectedPlaylist != null && song != null) {
+            sm.removeSongfromPlaylist(selectedPlaylist, song);
+            showPlaylist(selectedPlaylist);
+        }
+    }
+
+    public void showPlaylist(Playlist playlist) {
+        if (playlist == null) {
+            sectionPlaylist.getListView().getItems().clear();
+            return;
+        }
+        sectionPlaylist.getListView().getItems().setAll(pm.getSongsOnPlaylist(playlist));
+        selectedPlaylist = playlist;
+    }
+
+
+    // METHODS REGARDING MANAGING SONGS
     public void addSong() {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("ImportSong.fxml"));
         try {
@@ -42,7 +130,7 @@ public class ProTunesController {
     }
 
 
-    // TODO
+    // METHODS REGARDING MANAGING PLAYLISTS
     public void createPlaylist() {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("CreatePlaylist.fxml"));
         try {
@@ -57,5 +145,42 @@ public class ProTunesController {
         }
         // open fxml window for giving a playlist a name
         // save the playlist
+        updateLists();
+    }
+
+    public void renamePlaylist() {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("RenamePlaylist.fxml"));
+        try {
+            Scene scene = new Scene(loader.load());
+            Stage stage = new Stage();
+
+            RenamePlaylistController ctrl = loader.getController();
+            ctrl.setMainController(this);
+            Playlist listToRename = (Playlist) sectionPlaylists.getListView().getSelectionModel().getSelectedItem();
+            ctrl.setPlaylistToRename(listToRename);
+            stage.setScene(scene);
+            stage.initOwner(sectionPlaylists.getScene().getWindow());
+            stage.showAndWait();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        // open fxml window for giving a playlist a name
+        // save the playlist
+        updateLists();
+    }
+
+    // TODO
+    public void deletePlaylist(Playlist playlist) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Delete playlist");
+        alert.setHeaderText(null);
+        alert.setContentText("Delete \"" + playlist + "\"?");
+        alert.initOwner(sectionPlaylists.getScene().getWindow());
+
+        if (alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+            pm.deletePlaylist(playlist);   // use whatever your PlaylistManager method is called
+            updateLists();
+        }
+        updateLists();
     }
 }

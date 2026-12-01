@@ -19,6 +19,7 @@ public class SongCell extends ListCell<Song> {
         super.updateItem(song, empty);
         setText(null);
 
+
         if (empty || song == null) {
             setGraphic(null);
         } else  {

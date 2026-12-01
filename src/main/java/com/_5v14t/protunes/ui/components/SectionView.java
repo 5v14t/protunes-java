@@ -1,5 +1,6 @@
 package com._5v14t.protunes.ui.components;
 
+import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
@@ -37,6 +38,8 @@ public class SectionView<T> extends StackPane {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+
+
     }
 
     public void setTitle(String title) {

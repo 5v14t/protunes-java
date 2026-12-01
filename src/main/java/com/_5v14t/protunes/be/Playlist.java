@@ -29,4 +29,10 @@ public class Playlist {
     public void setName(String name){this.playlistName = name;}
      // Read-only view, so other classes must use add/remove
     public List<Song> getSongs() {return Collections.unmodifiableList(songs);}
+
+    @Override
+    public String toString() {
+        return getName(); // or return name;
+    }
+
 }
