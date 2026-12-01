@@ -51,7 +51,7 @@ public class PlayerView extends HBox {
                             BufferedImage artwork = player.artworkProperty().get();
                             return artwork == null ? null : SwingFXUtils.toFXImage(artwork, null);
                         },
-                        player.artistProperty()
+                        player.artworkProperty()
                 )
         );
         sldProgressBar.maxProperty().bind(
