@@ -68,4 +68,8 @@ public class PlayerManager {
     public ObjectProperty<BufferedImage> artworkProperty() {
         return artwork;
     }
+
+    public MediaPlayer getPlayer() {
+        return player;
+    }
 }
