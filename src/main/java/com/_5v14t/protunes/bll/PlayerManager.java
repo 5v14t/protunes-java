@@ -10,7 +10,7 @@ import javafx.scene.media.Media;
 
 public class PlayerManager {
     private MediaPlayer                         player;
-    private ObjectProperty<Song>                currentSong = new SimpleObjectProperty<>();
+    private final ObjectProperty<Song>          currentSong = new SimpleObjectProperty<>();
     private final StringProperty                title = new SimpleStringProperty();
     private final StringProperty                artist = new SimpleStringProperty();
     private final ObjectProperty<Duration>      progress = new SimpleObjectProperty<>(Duration.ZERO);
@@ -31,8 +31,7 @@ public class PlayerManager {
         this.artist.set(song.getArtist());
         this.progress.bind(player.currentTimeProperty());
         this.artwork.set(song.getArtwork());
-        this.totalDuration.set(player.getMedia().getDuration());
-
+        this.totalDuration.bind(player.totalDurationProperty());
         play();
     }
 
@@ -44,9 +43,9 @@ public class PlayerManager {
         player.pause();
     }
 
-    public void setSong (ObjectProperty<Song> song) {
+    public void setSong (Song song) {
         if (song == null) return;
-        this.currentSong = song;
+        this.currentSong.set(song);
     }
 
     public StringProperty titleProperty() {
@@ -67,5 +66,13 @@ public class PlayerManager {
 
     public ObjectProperty<BufferedImage> artworkProperty() {
         return artwork;
+    }
+
+    public void seek(Duration seekTime) {
+        player.seek(seekTime);
+    }
+
+    public ReadOnlyObjectProperty<MediaPlayer.Status> statusProperty() {
+        return player.statusProperty();
     }
 }
