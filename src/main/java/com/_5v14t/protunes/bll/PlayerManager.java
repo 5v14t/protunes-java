@@ -48,4 +48,24 @@ public class PlayerManager {
         if (song == null) return;
         this.currentSong = song;
     }
+
+    public StringProperty titleProperty() {
+        return title;
+    }
+
+    public StringProperty artistProperty() {
+        return artist;
+    }
+
+    public ObjectProperty<Duration> progressProperty() {
+        return progress;
+    }
+
+    public ObjectProperty<Duration> totalDurationProperty() {
+        return totalDuration;
+    }
+
+    public ObjectProperty<BufferedImage> artworkProperty() {
+        return artwork;
+    }
 }
