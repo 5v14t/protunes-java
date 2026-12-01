@@ -41,8 +41,8 @@ public class PlayerView extends HBox {
 
         this.player = player;
     }
-
-    public void initialize() {
+    @FXML
+    private void initialize() {
         lblSongTitle.textProperty().bind(player.titleProperty());
         lblSongArtist.textProperty().bind(player.artistProperty());
         imgCover.imageProperty().bind(
