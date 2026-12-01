@@ -10,7 +10,7 @@ import javafx.scene.media.Media;
 
 public class PlayerManager {
     private MediaPlayer                         player;
-    private ObjectProperty<Song>                currentSong = new SimpleObjectProperty<>();
+    private final ObjectProperty<Song>          currentSong = new SimpleObjectProperty<>();
     private final StringProperty                title = new SimpleStringProperty();
     private final StringProperty                artist = new SimpleStringProperty();
     private final ObjectProperty<Duration>      progress = new SimpleObjectProperty<>(Duration.ZERO);
