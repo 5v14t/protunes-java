@@ -6,10 +6,10 @@ import com._5v14t.protunes.bll.PlaylistManager;
 import com._5v14t.protunes.bll.SongManager;
 import com._5v14t.protunes.ui.components.SectionView;
 import com._5v14t.protunes.ui.components.SongCell;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
-import javafx.scene.control.ListCell;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ContextMenu;
@@ -19,9 +19,9 @@ import javafx.stage.Stage;
 import java.io.IOException;
 
 public class ProTunesController {
-    @FXML private SectionView<ListCell<Playlist>> sectionPlaylists;
-    @FXML private SectionView<SongCell> sectionPlaylist;
-    @FXML private SectionView<SongCell> sectionSongs;
+    @FXML private SectionView<Playlist> sectionPlaylists;
+    @FXML private SectionView<Song> sectionPlaylist;
+    @FXML private SectionView<Song> sectionSongs;
 
     Playlist selectedPlaylist;
     PlaylistManager pm = new PlaylistManager();
@@ -33,8 +33,10 @@ public class ProTunesController {
     private void initialize() {
         sectionPlaylists.setAddAction(event -> createPlaylist());
         sectionSongs.setAddAction(event -> addSong());
+        sectionSongs.getListView().setCellFactory(param -> new SongCell());
+        sectionPlaylist.getListView().setCellFactory(param -> new SongCell());
         sectionPlaylists.getListView().getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, newPlaylist) -> {
-            showPlaylist((Playlist) newPlaylist);
+            showPlaylist(newPlaylist);
         });
 
         setupContextMenus();
@@ -88,7 +90,7 @@ public class ProTunesController {
 
     // METHODS REGARDING SONGS ON PLAYLISTS
     public void addSongToPlaylist(){
-        if(selectedPlaylist != null && sectionSongs.getListView().getSelectionModel().getSelectedItem() instanceof Song) {
+        if(selectedPlaylist != null && sectionSongs.getListView().getSelectionModel().getSelectedItem() != null) {
             Song song = (Song) sectionSongs.getListView().getSelectionModel().getSelectedItem();
             sm.addSongtoPlaylist(selectedPlaylist, song);
             showPlaylist(selectedPlaylist);
@@ -154,7 +156,7 @@ public class ProTunesController {
 
             RenamePlaylistController ctrl = loader.getController();
             ctrl.setMainController(this);
-            Playlist listToRename = (Playlist) sectionPlaylists.getListView().getSelectionModel().getSelectedItem();
+            Playlist listToRename = sectionPlaylists.getListView().getSelectionModel().getSelectedItem();
             ctrl.setPlaylistToRename(listToRename);
             stage.setScene(scene);
             stage.initOwner(sectionPlaylists.getScene().getWindow());

@@ -6,6 +6,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 <?import com._5v14t.protunes.ui.components.*?>
+<?import com._5v14t.protunes.ui.components.PlayerView?>
 <?import javafx.scene.layout.HeaderBar?>
 
 <?import javafx.scene.control.Label?>

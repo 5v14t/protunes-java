@@ -6,11 +6,11 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 public class CreatePlaylistController {
-    PlaylistManager pm = new PlaylistManager();
     @FXML
     private TextField lblPlaylistTitle;
 
     public void createNewPlaylist(){
+        PlaylistManager pm = new PlaylistManager();
         if(!lblPlaylistTitle.getText().isEmpty()) {
             pm.createPlaylist(lblPlaylistTitle.getText());
             Stage stage = (Stage) lblPlaylistTitle.getScene().getWindow();

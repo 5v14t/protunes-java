@@ -17,17 +17,19 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 
 public class PlayerView extends HBox {
-    @FXML private Button            btnBackward;
-    @FXML private Button            btnPlayPause;
-    @FXML private Button            btnForward;
-    @FXML private ImageView         imgCover;
-    @FXML private Label             lblSongTitle;
-    @FXML private Label             lblSongArtist;
-    @FXML private Slider            sldProgressBar;
-    @FXML private Button            btnMore;
-    private final PlayerManager     player;
+    @FXML private Button      btnBackward;
+    @FXML private Button      btnPlayPause;
+    @FXML private Button      btnForward;
+    @FXML private ImageView   imgCover;
+    @FXML private Label       lblSongTitle;
+    @FXML private Label       lblSongArtist;
+    @FXML private Slider      sldProgressBar;
+    @FXML private Button      btnMore;
+    private PlayerManager     player;
 
-    public PlayerView(PlayerManager player) {
+
+
+    public PlayerView() {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("PlayerView.fxml"));
 
         loader.setRoot(this);
@@ -38,11 +40,14 @@ public class PlayerView extends HBox {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-
-        this.player = player;
     }
-    @FXML
-    private void initialize() {
+
+    private void setPlayerManager(PlayerManager player) {
+        this.player = player;
+        initializeBinding();
+    }
+
+    private void initializeBinding() {
         lblSongTitle.textProperty().bind(player.titleProperty());
         lblSongArtist.textProperty().bind(player.artistProperty());
         imgCover.imageProperty().bind(
@@ -103,16 +108,6 @@ public class PlayerView extends HBox {
     public void forwardBtnClicked() {
         // Access the player Manager
         // play the next song
-    }
-
-    // TODO
-    public void setPlayerManager(/* pass playerManager instance*/) {
-        // this.manager = manager;
-        // bind the title
-        // bind the artist name
-        // bind the artwork
-        // bind the duration
-        // bind the current position
     }
 
     // TODO
