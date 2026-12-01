@@ -31,8 +31,7 @@ public class PlayerManager {
         this.artist.set(song.getArtist());
         this.progress.bind(player.currentTimeProperty());
         this.artwork.set(song.getArtwork());
-        this.totalDuration.set(player.getMedia().getDuration());
-
+        this.totalDuration.bind(player.totalDurationProperty());
         play();
     }
 
