@@ -21,7 +21,7 @@ import java.io.IOException;
 public class ProTunesController {
     @FXML private SectionView<Playlist> sectionPlaylists;
     @FXML private SectionView<Song> sectionPlaylist;
-    @FXML private SectionView<Song> sectionSongs;
+    // @FXML private SectionView<Song> sectionSongs;
 
     Playlist selectedPlaylist;
     PlaylistManager pm = new PlaylistManager();
@@ -32,22 +32,22 @@ public class ProTunesController {
     @FXML
     private void initialize() {
         sectionPlaylists.setAddAction(event -> createPlaylist());
-        sectionSongs.setAddAction(event -> addSong());
-        sectionSongs.getListView().setCellFactory(param -> new SongCell());
+        // sectionSongs.setAddAction(event -> addSong());
+        // sectionSongs.getListView().setCellFactory(param -> new SongCell());
         sectionPlaylist.getListView().setCellFactory(param -> new SongCell());
         sectionPlaylists.getListView().getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, newPlaylist) -> {
             showPlaylist(newPlaylist);
         });
 
-        setupContextMenus();
+        // setupContextMenus();
         updateLists();
     }
 
     public void updateLists(){
         sectionPlaylists.getListView().setItems(FXCollections.observableArrayList(pm.getPlaylists()));
-        sectionSongs.getListView().setItems(FXCollections.observableArrayList(sm.getAllSongs()));
+//        sectionSongs.getListView().setItems(FXCollections.observableArrayList(sm.getAllSongs()));
 
-        sectionSongs.setItemAmount(sectionSongs.getListView().getItems().size());
+//        sectionSongs.setItemAmount(sectionSongs.getListView().getItems().size());
         sectionPlaylists.setItemAmount(sectionPlaylists.getListView().getItems().size());
 
         if(selectedPlaylist != null){
@@ -60,7 +60,7 @@ public class ProTunesController {
     }
 
     // Add context menu for the Playlist view
-    private void setupContextMenus() {
+    /*private void setupContextMenus() {
         // FOR SONGS
         ContextMenu sMenu = new ContextMenu();
         MenuItem songDelete = new MenuItem("Delete Song");
@@ -113,16 +113,16 @@ public class ProTunesController {
                 removeFromPlaylist(song);
             }});
         sectionPlaylist.getListView().setContextMenu(linkMenu);
-    }
+    }*/
 
 
     // METHODS REGARDING SONGS ON PLAYLISTS
     public void addSongToPlaylist(){
-        if(selectedPlaylist != null && sectionSongs.getListView().getSelectionModel().getSelectedItem() != null) {
+        /*if(selectedPlaylist != null && sectionSongs.getListView().getSelectionModel().getSelectedItem() != null) {
             Song song = (Song) sectionSongs.getListView().getSelectionModel().getSelectedItem();
             sm.addSongtoPlaylist(selectedPlaylist, song);
             showPlaylist(selectedPlaylist);
-        }
+        }*/
     }
 
     public void removeFromPlaylist(Song song){
@@ -143,7 +143,7 @@ public class ProTunesController {
 
 
     // METHODS REGARDING MANAGING SONGS
-    public void addSong() {
+    /*public void addSong() {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("ImportSong.fxml"));
         try {
             Scene scene = new Scene(loader.load());
@@ -156,14 +156,14 @@ public class ProTunesController {
             throw new RuntimeException(e);
         }
         updateLists();
-    }
+    }*/
 
     public void deleteSong(Song song) {
         sm.deleteSong(song);
         updateLists();
     }
 
-    public void editSong(Song song) {
+    /*public void editSong(Song song) {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("EditSong.fxml"));
         try {
             Scene scene = new Scene(loader.load());
@@ -181,7 +181,7 @@ public class ProTunesController {
         // open fxml window for giving a playlist a name
         // save the playlist
         updateLists();
-    }
+    }*/
 
 
     // METHODS REGARDING MANAGING PLAYLISTS
