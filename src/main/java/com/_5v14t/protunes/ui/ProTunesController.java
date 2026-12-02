@@ -2,8 +2,10 @@ package com._5v14t.protunes.ui;
 
 import com._5v14t.protunes.be.Playlist;
 import com._5v14t.protunes.be.Song;
+import com._5v14t.protunes.bll.PlayerManager;
 import com._5v14t.protunes.bll.PlaylistManager;
 import com._5v14t.protunes.bll.SongManager;
+import com._5v14t.protunes.ui.components.PlayerView;
 import com._5v14t.protunes.ui.components.SectionView;
 import com._5v14t.protunes.ui.components.SongCell;
 import javafx.beans.property.SimpleStringProperty;
@@ -20,25 +22,26 @@ import java.io.IOException;
 public class ProTunesController {
     @FXML private SectionView<Playlist> sectionPlaylists;
     @FXML private SectionView<Song> sectionPlaylist;
-    // @FXML private SectionView<Song> sectionSongs;
     @FXML private TableView<Song> tableSongs;
     @FXML private TableColumn<Song, String> colTitle;
     @FXML private TableColumn<Song, String> colGenre;
     @FXML private TableColumn<Song, String> colArtist;
     @FXML private TableColumn<Song, String> colDuration;
+    @FXML private PlayerView playerView;
     @FXML private Button btnAdd;
 
     Playlist selectedPlaylist;
     PlaylistManager pm = new PlaylistManager();
     SongManager sm = new SongManager();
+    PlayerManager player = new PlayerManager();
 
 
 
     @FXML
     private void initialize() {
         sectionPlaylists.setAddAction(event -> createPlaylist());
+        playerView.setPlayerManager(player);
 
-        //tableSongs.setAddAction(event -> addSong());
         //tableSongs.getListView().setCellFactory(param -> new SongCell());
 
         sectionPlaylist.getListView().setCellFactory(param -> new SongCell());
@@ -249,5 +252,15 @@ public class ProTunesController {
             updateLists();
         }
         updateLists();
+    }
+
+
+
+    // PLAYING MUSIC
+    public void handleDoubleClick(javafx.scene.input.MouseEvent mouseEvent) {
+        if (mouseEvent.getClickCount() == 2){
+            Song song = tableSongs.getSelectionModel().getSelectedItem();
+            player.loadSong(song);
+        }
     }
 }

@@ -24,7 +24,7 @@ public class PlayerManager {
     }
 
     public void loadSong(Song song) {
-        Media media = new Media(song.getFile().getAbsolutePath());
+        Media media = new Media(song.getFile().toURI().toString());
         player = new MediaPlayer(media);
 
         this.title.set(song.getTitle());

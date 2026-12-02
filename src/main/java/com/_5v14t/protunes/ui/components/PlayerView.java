@@ -2,6 +2,7 @@ package com._5v14t.protunes.ui.components;
 
 import com._5v14t.protunes.bll.PlayerManager;
 import javafx.beans.binding.Bindings;
+import javafx.beans.property.ObjectProperty;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -40,7 +41,7 @@ public class PlayerView extends HBox {
         }
     }
 
-    private void setPlayerManager(PlayerManager player) {
+    public void setPlayerManager(PlayerManager player) {
         this.player = player;
         initializeBinding();
     }
@@ -59,7 +60,10 @@ public class PlayerView extends HBox {
         );
         sldProgressBar.maxProperty().bind(
                 Bindings.createObjectBinding(
-                        () -> player.totalDurationProperty().get().toMillis(),
+                        () -> {
+                            ObjectProperty<Duration> duration = player.totalDurationProperty().get();
+                            return duration == null ? 0.0 : duration.get();
+                        },
                         player.totalDurationProperty()
                 )
         );
