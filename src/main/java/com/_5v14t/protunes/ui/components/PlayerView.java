@@ -28,6 +28,7 @@ public class PlayerView extends HBox {
     @FXML private Slider      sldProgressBar;
     @FXML private Button      btnMore;
     private PlayerManager     playerManager;
+    private boolean           resumeAfterSeek;
 
     public PlayerView() {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("PlayerView.fxml"));
@@ -70,17 +71,9 @@ public class PlayerView extends HBox {
         );
         playerManager.progressProperty().addListener(
             (observable, oldValue, newValue) -> {
-                if (!sldProgressBar.isValueChanging()) {
+                if (!sldProgressBar.isPressed()) {
                     sldProgressBar.setValue(newValue.toMillis());
                 }
-            }
-        );
-        sldProgressBar.valueChangingProperty().addListener(
-            (observable, wasChanging, isChanging) ->  {
-                if (!isChanging) playerManager.seek(Duration.millis(sldProgressBar.getValue()));
-                sldProgressBar.setStyle("""
-                        
-                        """);
             }
         );
         playerManager.statusProperty().addListener(
@@ -92,9 +85,8 @@ public class PlayerView extends HBox {
         sldProgressBar.valueProperty().addListener(
                 (observable, oldValue, newValue) -> {
                     if (sldProgressBar.getMax() > 0) {
-                        int percent = Math.toIntExact(Math.round(sldProgressBar.getValue() / sldProgressBar.getMax() * 100));
-                        String stop = "to right, white " + percent + "%, rgba(0,0,0,0.3) " + percent + "%";
-                        sldProgressBar.lookup(".track").setStyle("-fx-background-color: linear-gradient(" + stop + ")");
+                        double percent = sldProgressBar.getValue() / sldProgressBar.getMax() * 100;
+                        updateSliderValue(percent);
                     }
                 }
         );
@@ -123,5 +115,24 @@ public class PlayerView extends HBox {
     // TODO
     public void showMore() {
         // show options to add the song to a playlist
+    }
+
+    public void onPress() {
+        MediaPlayer.Status status = playerManager.statusProperty().get();
+        if (status == null) return; // no song loaded
+
+        resumeAfterSeek = status == MediaPlayer.Status.PLAYING;
+    }
+
+    public void onReleaseThumb() {
+        if (playerManager.statusProperty().get() == null) return;
+
+        playerManager.seek(Duration.millis(sldProgressBar.getValue()));
+        if (resumeAfterSeek) playerManager.play();
+    }
+
+    public void updateSliderValue(Double value) {
+        String stop = "to right, white " + value + "%, rgba(0,0,0,0.3) " + value + "%";
+        sldProgressBar.lookup(".track").setStyle("-fx-background-color: linear-gradient(" + stop + ")");
     }
 }

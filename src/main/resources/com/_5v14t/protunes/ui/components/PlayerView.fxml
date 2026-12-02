@@ -63,7 +63,7 @@
                   <Insets />
                </VBox.margin>
             </HBox>
-            <Slider fx:id="sldProgressBar" blockIncrement="1.0" value="68.0" />
+            <Slider fx:id="sldProgressBar" onMouseReleased="#onReleaseThumb" onMousePressed="#onPress"/>
          </children>
       </VBox>
       <Button fx:id="btnMore" onMouseClicked="#showMore" alignment="CENTER" mnemonicParsing="false" style="-fx-background-color: transperent; -fx-padding: 0;" text="􀍠" textFill="WHITE" textOverrun="CLIP">
