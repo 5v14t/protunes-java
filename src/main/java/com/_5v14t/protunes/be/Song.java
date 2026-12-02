@@ -35,7 +35,7 @@ public class Song {
         this.artist = artist;
         this.genre = genre;
         this.file = file;
-        this.media = new Media(file.getPath());
+        this.media = new Media(file.toURI().toString());
     }
 
 
