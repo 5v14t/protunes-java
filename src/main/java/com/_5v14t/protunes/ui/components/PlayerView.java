@@ -27,8 +27,6 @@ public class PlayerView extends HBox {
     @FXML private Button      btnMore;
     private PlayerManager     player;
 
-
-
     public PlayerView() {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("PlayerView.fxml"));
 
@@ -95,13 +93,7 @@ public class PlayerView extends HBox {
 
     // TODO
     public void playBtnClicked() {
-        // Access the player manager
-        // if the song is playing
-            // change btn text to 'play' (what is the next action)
-            // pause
-        // else
-            // change btn text to 'pause' (what is the next action)
-            // play
+        player.togglePlayback();
     }
 
     // TODO

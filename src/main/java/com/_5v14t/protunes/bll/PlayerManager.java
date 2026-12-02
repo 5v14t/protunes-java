@@ -32,15 +32,15 @@ public class PlayerManager {
         this.progress.bind(player.currentTimeProperty());
         this.artwork.set(song.getArtwork());
         this.totalDuration.bind(player.totalDurationProperty());
-        play();
-    }
-
-    public void play() {
         player.play();
     }
 
-    public void pause() {
-        player.pause();
+    public void togglePlayback() {
+        if (player.getStatus() == MediaPlayer.Status.PLAYING) {
+            player.pause();
+        } else {
+            player.play();
+        }
     }
 
     public void setSong (Song song) {
