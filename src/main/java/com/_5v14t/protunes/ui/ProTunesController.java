@@ -17,7 +17,6 @@ import javafx.util.Duration;
 
 import java.io.IOException;
 
-
 public class ProTunesController {
     @FXML private SectionView<Playlist> sectionPlaylists;
     @FXML private SectionView<Song> sectionPlaylist;
@@ -27,6 +26,7 @@ public class ProTunesController {
     @FXML private TableColumn<Song, String> colGenre;
     @FXML private TableColumn<Song, String> colArtist;
     @FXML private TableColumn<Song, String> colDuration;
+    @FXML private Button btnAdd;
 
     Playlist selectedPlaylist;
     PlaylistManager pm = new PlaylistManager();
@@ -57,9 +57,8 @@ public class ProTunesController {
             showPlaylist(newPlaylist);
         });
 
-        setupContextMenus();
+        // setupContextMenus();
         updateLists();
-
     }
 
     public void updateLists(){
@@ -79,7 +78,7 @@ public class ProTunesController {
     }
 
     // Add context menu for the Playlist view
-    private void setupContextMenus() {
+    /*private void setupContextMenus() {
         // FOR SONGS
         ContextMenu sMenu = new ContextMenu();
         MenuItem songDelete = new MenuItem("Delete Song");
@@ -132,16 +131,16 @@ public class ProTunesController {
                 removeFromPlaylist(song);
             }});
         sectionPlaylist.getListView().setContextMenu(linkMenu);
-    }
+    }*/
 
 
     // METHODS REGARDING SONGS ON PLAYLISTS
     public void addSongToPlaylist(){
-        if(selectedPlaylist != null && tableSongs.getSelectionModel().getSelectedItem() != null) {
+        /*if(selectedPlaylist != null && tableSongs.getSelectionModel().getSelectedItem() != null) {
             Song song = (Song) tableSongs.getSelectionModel().getSelectedItem();
             sm.addSongtoPlaylist(selectedPlaylist, song);
             showPlaylist(selectedPlaylist);
-        }
+        }*/
     }
 
     public void removeFromPlaylist(Song song){
@@ -162,7 +161,7 @@ public class ProTunesController {
 
 
     // METHODS REGARDING MANAGING SONGS
-    public void addSong() {
+    /*public void addSong() {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("ImportSong.fxml"));
         try {
             Scene scene = new Scene(loader.load());
@@ -175,14 +174,14 @@ public class ProTunesController {
             throw new RuntimeException(e);
         }
         updateLists();
-    }
+    }*/
 
     public void deleteSong(Song song) {
         sm.deleteSong(song);
         updateLists();
     }
 
-    public void editSong(Song song) {
+    /*public void editSong(Song song) {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("EditSong.fxml"));
         try {
             Scene scene = new Scene(loader.load());
@@ -200,7 +199,7 @@ public class ProTunesController {
         // open fxml window for giving a playlist a name
         // save the playlist
         updateLists();
-    }
+    }*/
 
 
     // METHODS REGARDING MANAGING PLAYLISTS
@@ -243,7 +242,7 @@ public class ProTunesController {
     }
 
     // TODO
-    public void deletePlaylist(Playlist playlist) {
+    /*public void deletePlaylist(Playlist playlist) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Delete playlist");
         alert.setHeaderText(null);
@@ -255,5 +254,5 @@ public class ProTunesController {
             updateLists();
         }
         updateLists();
-    }
+    }*/
 }
