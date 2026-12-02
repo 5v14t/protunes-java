@@ -27,6 +27,7 @@ public class Song {
         this.genre = genre;
         this.file = file;
 
+
     }
 
     public Song(String title, String artist, String genre, File file) {
@@ -45,8 +46,10 @@ public class Song {
     public File getFile() {return file;}
     public BufferedImage getArtwork() {return artwork;}
     public Media getMedia() {return media;}
-    public Duration getDuration() {return media.getDuration();}
-
+    public Duration getDuration()
+    {if (media == null) return Duration.UNKNOWN;
+        return media.getDuration();
+    }
     public int getId() {return id;}
 
 

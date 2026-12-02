@@ -6,22 +6,27 @@ import com._5v14t.protunes.bll.PlaylistManager;
 import com._5v14t.protunes.bll.SongManager;
 import com._5v14t.protunes.ui.components.SectionView;
 import com._5v14t.protunes.ui.components.SongCell;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.ContextMenu;
-import javafx.scene.control.MenuItem;
+import javafx.scene.control.*;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.io.IOException;
+
 
 public class ProTunesController {
     @FXML private SectionView<Playlist> sectionPlaylists;
     @FXML private SectionView<Song> sectionPlaylist;
     // @FXML private SectionView<Song> sectionSongs;
+    @FXML private TableView<Song> tableSongs;
+    @FXML private TableColumn<Song, String> colTitle;
+    @FXML private TableColumn<Song, String> colGenre;
+    @FXML private TableColumn<Song, String> colArtist;
+    @FXML private TableColumn<Song, String> colDuration;
 
     Playlist selectedPlaylist;
     PlaylistManager pm = new PlaylistManager();
@@ -32,15 +37,29 @@ public class ProTunesController {
     @FXML
     private void initialize() {
         sectionPlaylists.setAddAction(event -> createPlaylist());
-        // sectionSongs.setAddAction(event -> addSong());
-        // sectionSongs.getListView().setCellFactory(param -> new SongCell());
+
+        tableSongs.setItems(FXCollections.observableArrayList(sm.getAllSongs()));
+        colTitle.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTitle()));
+        colArtist.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getArtist()));
+        colGenre.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getGenre()));
+        colDuration.setCellValueFactory(c -> {
+            Duration d = c.getValue().getDuration();
+            if (d == null || d.isUnknown()) return new SimpleStringProperty("");
+            int s = (int) d.toSeconds();
+            return new SimpleStringProperty(String.format("%d:%02d", s / 60, s % 60));
+        });
+
+        //tableSongs.setAddAction(event -> addSong());
+        //tableSongs.getListView().setCellFactory(param -> new SongCell());
+
         sectionPlaylist.getListView().setCellFactory(param -> new SongCell());
         sectionPlaylists.getListView().getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, newPlaylist) -> {
             showPlaylist(newPlaylist);
         });
 
-        // setupContextMenus();
+        setupContextMenus();
         updateLists();
+
     }
 
     public void updateLists(){
@@ -60,7 +79,7 @@ public class ProTunesController {
     }
 
     // Add context menu for the Playlist view
-    /*private void setupContextMenus() {
+    private void setupContextMenus() {
         // FOR SONGS
         ContextMenu sMenu = new ContextMenu();
         MenuItem songDelete = new MenuItem("Delete Song");
@@ -68,7 +87,7 @@ public class ProTunesController {
         MenuItem songEdit = new MenuItem("Edit Song");
         sMenu.getItems().addAll(songDelete, songAdd, songEdit);
         songDelete.setOnAction(e -> {
-            Object s = sectionSongs.getListView().getSelectionModel().getSelectedItem();
+            Object s = tableSongs.getSelectionModel().getSelectedItem();
             if (s instanceof Song song) {
                 deleteSong(song);
             }
@@ -77,13 +96,13 @@ public class ProTunesController {
         songAdd.setOnAction(e -> addSongToPlaylist());
 
         songEdit.setOnAction(e -> {
-            Object s = sectionSongs.getListView().getSelectionModel().getSelectedItem();
+            Object s = tableSongs.getSelectionModel().getSelectedItem();
             if (s instanceof Song song) {
                 editSong(song);
             }
         });
 
-        sectionSongs.getListView().setContextMenu(sMenu);
+        tableSongs.setContextMenu(sMenu);
 
         // FOR PLAYLISTS
         ContextMenu plMenu = new ContextMenu();
@@ -113,16 +132,16 @@ public class ProTunesController {
                 removeFromPlaylist(song);
             }});
         sectionPlaylist.getListView().setContextMenu(linkMenu);
-    }*/
+    }
 
 
     // METHODS REGARDING SONGS ON PLAYLISTS
     public void addSongToPlaylist(){
-        /*if(selectedPlaylist != null && sectionSongs.getListView().getSelectionModel().getSelectedItem() != null) {
-            Song song = (Song) sectionSongs.getListView().getSelectionModel().getSelectedItem();
+        if(selectedPlaylist != null && tableSongs.getSelectionModel().getSelectedItem() != null) {
+            Song song = (Song) tableSongs.getSelectionModel().getSelectedItem();
             sm.addSongtoPlaylist(selectedPlaylist, song);
             showPlaylist(selectedPlaylist);
-        }*/
+        }
     }
 
     public void removeFromPlaylist(Song song){
@@ -143,27 +162,27 @@ public class ProTunesController {
 
 
     // METHODS REGARDING MANAGING SONGS
-    /*public void addSong() {
+    public void addSong() {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("ImportSong.fxml"));
         try {
             Scene scene = new Scene(loader.load());
             Stage stage = new Stage();
             stage.setScene(scene);
-            stage.initOwner(sectionSongs.getScene().getWindow());
+            stage.initOwner(tableSongs.getScene().getWindow());
             stage.showAndWait();
 
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
         updateLists();
-    }*/
+    }
 
     public void deleteSong(Song song) {
         sm.deleteSong(song);
         updateLists();
     }
 
-    /*public void editSong(Song song) {
+    public void editSong(Song song) {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("EditSong.fxml"));
         try {
             Scene scene = new Scene(loader.load());
@@ -172,7 +191,7 @@ public class ProTunesController {
 
             Stage stage = new Stage();
             stage.setScene(scene);
-            stage.initOwner(sectionSongs.getScene().getWindow());
+            stage.initOwner(tableSongs.getScene().getWindow());
             stage.showAndWait();
 
         } catch (IOException e) {
@@ -181,7 +200,7 @@ public class ProTunesController {
         // open fxml window for giving a playlist a name
         // save the playlist
         updateLists();
-    }*/
+    }
 
 
     // METHODS REGARDING MANAGING PLAYLISTS
