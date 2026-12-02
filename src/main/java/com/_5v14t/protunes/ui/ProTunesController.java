@@ -52,7 +52,6 @@ public class ProTunesController {
 
         long start = System.nanoTime();
         var songs = sm.getAllSongs();
-        System.out.println("getAllSongs: " + (System.nanoTime() - start) / 1_000_000 + " ms");
 
     }
 
