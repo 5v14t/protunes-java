@@ -23,7 +23,7 @@
             maxWidth="Infinity"
             HBox.hgrow="ALWAYS">
          <children>
-            <Label fx:id="lblTitle" text="Label">
+            <Label fx:id="lblTitle" text="Label" textFill="white">
                <font>
                   <Font name="SF Pro Text Bold" size="13.0"/>
                </font>
@@ -32,7 +32,7 @@
             <Label fx:id="lblArtist"
                    lineSpacing="20.0"
                    text="Label"
-                   textFill="#0000009a">
+                   textFill="#FFFFFF9a">
                <font>
                   <Font name="SF Pro Text Regular" size="10.0"/>
                </font>
