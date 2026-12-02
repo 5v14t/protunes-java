@@ -16,6 +16,8 @@ import javafx.util.Duration;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 
+import static java.awt.Color.white;
+
 public class PlayerView extends HBox {
     @FXML private Button      btnBackward;
     @FXML private Button      btnPlayPause;
@@ -68,19 +70,32 @@ public class PlayerView extends HBox {
         );
         playerManager.progressProperty().addListener(
             (observable, oldValue, newValue) -> {
-                if (!sldProgressBar.isValueChanging()) sldProgressBar.setValue(newValue.toMillis());
+                if (!sldProgressBar.isValueChanging()) {
+                    sldProgressBar.setValue(newValue.toMillis());
+                }
             }
-
         );
         sldProgressBar.valueChangingProperty().addListener(
             (observable, wasChanging, isChanging) ->  {
                 if (!isChanging) playerManager.seek(Duration.millis(sldProgressBar.getValue()));
+                sldProgressBar.setStyle("""
+                        
+                        """);
             }
         );
         playerManager.statusProperty().addListener(
                 (observable, oldStatus, newStatus) -> {
                     if (newStatus == MediaPlayer.Status.PLAYING) btnPlayPause.setText("\uDBC0\uDE86");
                     else btnPlayPause.setText("\uDBC0\uDE84");
+                }
+        );
+        sldProgressBar.valueProperty().addListener(
+                (observable, oldValue, newValue) -> {
+                    if (sldProgressBar.getMax() > 0) {
+                        int percent = Math.toIntExact(Math.round(sldProgressBar.getValue() / sldProgressBar.getMax() * 100));
+                        String stop = "to right, white " + percent + "%, rgba(0,0,0,0.3) " + percent + "%";
+                        sldProgressBar.lookup(".track").setStyle("-fx-background-color: linear-gradient(" + stop + ")");
+                    }
                 }
         );
     }
