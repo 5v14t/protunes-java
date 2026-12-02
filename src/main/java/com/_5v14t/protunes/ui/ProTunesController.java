@@ -46,12 +46,16 @@ public class ProTunesController {
     public void updateLists(){
         sectionPlaylists.getListView().setItems(FXCollections.observableArrayList(pm.getPlaylists()));
         sectionSongs.getListView().setItems(FXCollections.observableArrayList(sm.getAllSongs()));
+
         sectionSongs.setItemAmount(sectionSongs.getListView().getItems().size());
         sectionPlaylists.setItemAmount(sectionPlaylists.getListView().getItems().size());
-        sectionPlaylist.setItemAmount(sectionPlaylist.getListView().getItems().size());
 
-        long start = System.nanoTime();
-        var songs = sm.getAllSongs();
+        if(selectedPlaylist != null){
+            showPlaylist(selectedPlaylist);
+        }
+
+
+
 
     }
 
