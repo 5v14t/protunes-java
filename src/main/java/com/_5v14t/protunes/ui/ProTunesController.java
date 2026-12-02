@@ -42,8 +42,6 @@ public class ProTunesController {
         sectionPlaylists.setAddAction(event -> createPlaylist());
         playerView.setPlayerManager(player);
 
-        //tableSongs.getListView().setCellFactory(param -> new SongCell());
-
         sectionPlaylist.getListView().setCellFactory(param -> new SongCell());
         sectionPlaylists.getListView().getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, newPlaylist) -> {
             showPlaylist(newPlaylist);
