@@ -7,15 +7,18 @@ import java.awt.image.BufferedImage;
 import javafx.util.Duration;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer.Status;
 
 public class PlayerManager {
-    private MediaPlayer                         player;
+    private MediaPlayer                         mediaPlayer;
     private final ObjectProperty<Song>          currentSong = new SimpleObjectProperty<>();
     private final StringProperty                title = new SimpleStringProperty();
     private final StringProperty                artist = new SimpleStringProperty();
     private final ObjectProperty<Duration>      progress = new SimpleObjectProperty<>(Duration.ZERO);
     private final ObjectProperty<BufferedImage> artwork = new SimpleObjectProperty<>();
     private final ObjectProperty<Duration>      totalDuration = new SimpleObjectProperty<>();
+    private final ObjectProperty<Status>        status = new SimpleObjectProperty<>();
+
 
     public PlayerManager() {
         this.currentSong.addListener(
@@ -25,21 +28,23 @@ public class PlayerManager {
 
     public void loadSong(Song song) {
         Media media = new Media(song.getFile().toURI().toString());
-        player = new MediaPlayer(media);
+        if (mediaPlayer != null) mediaPlayer.stop();
+        mediaPlayer = new MediaPlayer(media);
+        status.bind(mediaPlayer.statusProperty());
 
         this.title.set(song.getTitle());
         this.artist.set(song.getArtist());
-        this.progress.bind(player.currentTimeProperty());
+        this.progress.bind(mediaPlayer.currentTimeProperty());
         this.artwork.set(song.getArtwork());
-        this.totalDuration.bind(player.totalDurationProperty());
-        player.play();
+        this.totalDuration.bind(mediaPlayer.totalDurationProperty());
+        mediaPlayer.play();
     }
 
     public void togglePlayback() {
-        if (player.getStatus() == MediaPlayer.Status.PLAYING) {
-            player.pause();
+        if (mediaPlayer.getStatus() == MediaPlayer.Status.PLAYING) {
+            mediaPlayer.pause();
         } else {
-            player.play();
+            mediaPlayer.play();
         }
     }
 
@@ -69,10 +74,10 @@ public class PlayerManager {
     }
 
     public void seek(Duration seekTime) {
-        player.seek(seekTime);
+        mediaPlayer.seek(seekTime);
     }
 
     public ReadOnlyObjectProperty<MediaPlayer.Status> statusProperty() {
-        return player.statusProperty();
+        return this.status;
     }
 }

@@ -2,7 +2,6 @@ package com._5v14t.protunes.ui.components;
 
 import com._5v14t.protunes.bll.PlayerManager;
 import javafx.beans.binding.Bindings;
-import javafx.beans.property.ObjectProperty;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -26,7 +25,7 @@ public class PlayerView extends HBox {
     @FXML private Label       lblSongArtist;
     @FXML private Slider      sldProgressBar;
     @FXML private Button      btnMore;
-    private PlayerManager     player;
+    private PlayerManager     playerManager;
 
     public PlayerView() {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("PlayerView.fxml"));
@@ -42,32 +41,32 @@ public class PlayerView extends HBox {
     }
 
     public void setPlayerManager(PlayerManager player) {
-        this.player = player;
+        this.playerManager = player;
         initializeBinding();
     }
 
     private void initializeBinding() {
-        lblSongTitle.textProperty().bind(player.titleProperty());
-        lblSongArtist.textProperty().bind(player.artistProperty());
+        lblSongTitle.textProperty().bind(playerManager.titleProperty());
+        lblSongArtist.textProperty().bind(playerManager.artistProperty());
         imgCover.imageProperty().bind(
                 Bindings.createObjectBinding(
                         () -> {
-                            BufferedImage artwork = player.artworkProperty().get();
+                            BufferedImage artwork = playerManager.artworkProperty().get();
                             return artwork == null ? null : SwingFXUtils.toFXImage(artwork, null);
                         },
-                        player.artworkProperty()
+                        playerManager.artworkProperty()
                 )
         );
         sldProgressBar.maxProperty().bind(
                 Bindings.createObjectBinding(
                         () -> {
-                            ObjectProperty<Duration> duration = player.totalDurationProperty().get();
-                            return duration == null ? 0.0 : duration.get();
+                            Duration duration = playerManager.totalDurationProperty().get();
+                            return duration == null || duration.isUnknown() ? 0.0 : duration.toMillis();
                         },
-                        player.totalDurationProperty()
+                        playerManager.totalDurationProperty()
                 )
         );
-        player.progressProperty().addListener(
+        playerManager.progressProperty().addListener(
             (observable, oldValue, newValue) -> {
                 if (!sldProgressBar.isValueChanging()) sldProgressBar.setValue(newValue.toMillis());
             }
@@ -75,10 +74,10 @@ public class PlayerView extends HBox {
         );
         sldProgressBar.valueChangingProperty().addListener(
             (observable, wasChanging, isChanging) ->  {
-                if (!isChanging) player.seek(Duration.millis(sldProgressBar.getValue()));
+                if (!isChanging) playerManager.seek(Duration.millis(sldProgressBar.getValue()));
             }
         );
-        player.statusProperty().addListener(
+        playerManager.statusProperty().addListener(
                 (observable, oldStatus, newStatus) -> {
                     if (newStatus == MediaPlayer.Status.PLAYING) btnPlayPause.setText("\uDBC0\uDE86");
                     else btnPlayPause.setText("\uDBC0\uDE84");
@@ -97,12 +96,12 @@ public class PlayerView extends HBox {
 
     // TODO
     public void playBtnClicked() {
-        player.togglePlayback();
+        playerManager.togglePlayback();
     }
 
     // TODO
     public void forwardBtnClicked() {
-        // Access the player Manager
+        // Access the playerManager Manager
         // play the next song
     }
 
