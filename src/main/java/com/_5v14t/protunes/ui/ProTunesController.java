@@ -41,10 +41,47 @@ public class ProTunesController {
 
         setupContextMenus();
         updateLists();
+    }
+
+    public void updateLists(){
+        sectionPlaylists.getListView().setItems(FXCollections.observableArrayList(pm.getPlaylists()));
+        sectionSongs.getListView().setItems(FXCollections.observableArrayList(sm.getAllSongs()));
+        sectionSongs.setItemAmount(sectionSongs.getListView().getItems().size());
+        sectionPlaylists.setItemAmount(sectionPlaylists.getListView().getItems().size());
+        sectionPlaylist.setItemAmount(sectionPlaylist.getListView().getItems().size());
+
+        long start = System.nanoTime();
+        var songs = sm.getAllSongs();
+        System.out.println("getAllSongs: " + (System.nanoTime() - start) / 1_000_000 + " ms");
 
     }
+
     // Add context menu for the Playlist view
     private void setupContextMenus() {
+        // FOR SONGS
+        ContextMenu sMenu = new ContextMenu();
+        MenuItem songDelete = new MenuItem("Delete Song");
+        MenuItem songAdd = new MenuItem("Add to Playlist");
+        MenuItem songEdit = new MenuItem("Edit Song");
+        sMenu.getItems().addAll(songDelete, songAdd, songEdit);
+        songDelete.setOnAction(e -> {
+            Object s = sectionSongs.getListView().getSelectionModel().getSelectedItem();
+            if (s instanceof Song song) {
+                deleteSong(song);
+            }
+        });
+
+        songAdd.setOnAction(e -> addSongToPlaylist());
+
+        songEdit.setOnAction(e -> {
+            Object s = sectionSongs.getListView().getSelectionModel().getSelectedItem();
+            if (s instanceof Song song) {
+                editSong(song);
+            }
+        });
+
+        sectionSongs.getListView().setContextMenu(sMenu);
+
         // FOR PLAYLISTS
         ContextMenu plMenu = new ContextMenu();
         MenuItem delete = new MenuItem("Delete");
@@ -73,20 +110,8 @@ public class ProTunesController {
                 removeFromPlaylist(song);
             }});
         sectionPlaylist.getListView().setContextMenu(linkMenu);
-
-
-
-
-
-
     }
 
-
-
-    public void updateLists(){
-        sectionPlaylists.getListView().setItems(FXCollections.observableArrayList(pm.getPlaylists()));
-        sectionSongs.getListView().setItems(FXCollections.observableArrayList(sm.getAllSongs()));
-    }
 
     // METHODS REGARDING SONGS ON PLAYLISTS
     public void addSongToPlaylist(){
@@ -127,6 +152,32 @@ public class ProTunesController {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+        updateLists();
+    }
+
+    public void deleteSong(Song song) {
+        sm.deleteSong(song);
+        updateLists();
+    }
+
+    public void editSong(Song song) {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("EditSong.fxml"));
+        try {
+            Scene scene = new Scene(loader.load());
+            EditSongController ctrl = loader.getController();
+            ctrl.setSong(song);
+
+            Stage stage = new Stage();
+            stage.setScene(scene);
+            stage.initOwner(sectionSongs.getScene().getWindow());
+            stage.showAndWait();
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        // open fxml window for giving a playlist a name
+        // save the playlist
+        updateLists();
     }
 
 

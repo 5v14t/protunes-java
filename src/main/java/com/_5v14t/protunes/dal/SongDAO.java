@@ -88,14 +88,14 @@ public class SongDAO {
         }
     }
 
-    public void updateDatabaseSong(Song song) {
+    public void updateDatabaseSong(Song song, String title, String artist, String genre) {
         String sql = "UPDATE Songs SET Title = ?, Artist = ?, Genre= ? WHERE Id = ?";
 
         try (Connection conn = cm.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, song.getTitle());
-            ps.setString(2, song.getArtist());
-            ps.setString(3, song.getGenre());
+            ps.setString(1, title);
+            ps.setString(2, artist);
+            ps.setString(3, genre);
             ps.setInt(4, song.getId());
 
             ps.executeUpdate();

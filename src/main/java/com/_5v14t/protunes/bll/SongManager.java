@@ -21,8 +21,9 @@ public class SongManager {
         sd.newLink(playlist, song);
     }
 
-    public void removeSongfromPlaylist(Playlist playlist, Song song){
-        sd.removeLink(playlist, song);
-    }
+    public void removeSongfromPlaylist(Playlist playlist, Song song){sd.removeLink(playlist, song);}
 
+    public void deleteSong(Song song){sd.deleteSong(song);}
+
+    public void editSong(Song song, String title, String artist, String genre){sd.updateDatabaseSong(song, title, artist, genre);}
 }
