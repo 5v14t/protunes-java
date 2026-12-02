@@ -3,26 +3,25 @@ package com._5v14t.protunes.dal;
 import com._5v14t.protunes.be.Playlist;
 import com._5v14t.protunes.be.Song;
 
+import java.io.File;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.*;
 import java.util.ArrayList;
 
 public class SongDAO {
     private final ConnectionManager cm = new ConnectionManager();
 
-    public Song addSong(Song song) {
-        String sql = "INSERT INTO Songs (Title, Artist, Genre) VALUES (?, ?, ?)";
+    public void addSong(Song song) {
+        String sql = "INSERT INTO Songs (Title, Artist, Genre, Filepath) VALUES (?, ?, ?, ?)";
         try (Connection conn = cm.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, song.getTitle());
             ps.setString(2, song.getArtist());
             ps.setString(3, song.getGenre());
+            ps.setString(4, song.getFile().getAbsolutePath());
             ps.executeUpdate();
-            try (ResultSet keys = ps.getGeneratedKeys()) {
-                if (keys.next()) {
-                    return new Song(keys.getInt(1), song.getTitle(), song.getArtist(), song.getGenre());
-                }
-            }
-            throw new SQLException("Creating song failed, no id returned.");
+
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
@@ -36,7 +35,8 @@ public class SongDAO {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    song = new Song(rs.getInt("id"), rs.getString("Title"), rs.getString("Artist"), rs.getString("Genre"));
+                    song = new Song(rs.getInt("id"), rs.getString("Title"), rs.getString("Artist"),
+                            rs.getString("Genre"), toFile(rs.getString("Filepath")));
                 }
             }
         } catch (SQLException e) {
@@ -57,7 +57,8 @@ public class SongDAO {
                 String artist = rs.getString("Artist");
                 String title = rs.getString("Title");
                 String genre = rs.getString("Genre");
-                songs.add(new Song(id, title, artist, genre));
+                File file = toFile(rs.getString("Filepath"));
+                songs.add(new Song(id, title, artist, genre, file));
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -119,7 +120,8 @@ public class SongDAO {
                     String artist = rs.getString("Artist");
                     String title = rs.getString("Title");
                     String genre = rs.getString("Genre");
-                    songs.add(new Song(id, title, artist, genre));
+                    File file = toFile(rs.getString("Filepath"));
+                    songs.add(new Song(id, title, artist, genre, file));
                 }
             }
         } catch (SQLException e) {
@@ -158,8 +160,10 @@ public class SongDAO {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-
     }
 
+    private File toFile(String path) {
+        return path == null ? null : new File(path);
+    }
 
 }

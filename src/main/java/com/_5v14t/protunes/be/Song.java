@@ -1,5 +1,9 @@
 package com._5v14t.protunes.be;
 
+import javafx.scene.media.Media;
+import javafx.util.Duration;
+
+import javax.swing.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.nio.file.Path;
@@ -11,20 +15,26 @@ public class Song {
     private File file;
     private BufferedImage artwork;
     private int id;
+    private Media media;
+
 
 
     // Constructor
-    public Song(int id, String title, String artist, String genre) {
+    public Song(int id, String title, String artist, String genre, File file) {
         this.id = id;
         this.title = title;
         this.artist = artist;
         this.genre = genre;
+        this.file = file;
+
     }
 
-    public Song(String title, String artist, String genre) {
+    public Song(String title, String artist, String genre, File file) {
         this.title = title;
         this.artist = artist;
         this.genre = genre;
+        this.file = file;
+        this.media = new Media(file.getPath());
     }
 
 
@@ -34,6 +44,8 @@ public class Song {
     public String getGenre() {return genre;}
     public File getFile() {return file;}
     public BufferedImage getArtwork() {return artwork;}
+    public Media getMedia() {return media;}
+    public Duration getDuration() {return media.getDuration();}
 
     public int getId() {return id;}
 

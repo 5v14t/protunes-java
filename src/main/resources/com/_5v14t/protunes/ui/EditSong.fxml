@@ -56,6 +56,22 @@
             </TextField>
          </children>
       </HBox>
+      <HBox prefHeight="100.0" prefWidth="200.0">
+         <children>
+            <Label prefHeight="35.0" prefWidth="213.0" text="File" textFill="WHITE">
+               <font>
+                  <Font name="SF Pro Display Regular" size="29.0" />
+               </font>
+            </Label>
+            <Region />
+            <TextField fx:id="filepath" maxHeight="1.7976931348623157E308" prefHeight="35.0" prefWidth="130.0" style="-fx-background-color: #343442; -fx-text-fill: white;">
+               <font>
+                  <Font name="SF Pro Display Regular" size="16.0" />
+               </font>
+            </TextField>
+            <Button fx:id="btnFile" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#chooseFile" prefHeight="36.0" prefWidth="68.0" style="-fx-background-color: #7B7B98;" text="Browse" textFill="#f8f8f8" />
+         </children>
+      </HBox>
       <Button fx:id="btnSave" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#editSong" style="-fx-background-color: #7B7B98;" text="Save" textFill="#f8f8f8" VBox.vgrow="NEVER" />
    </children>
    <padding>
