@@ -48,14 +48,6 @@ public class PlayerManager {
         }
     }
 
-    public void pause() {
-        mediaPlayer.pause();
-    }
-
-    public void play() {
-        mediaPlayer.play();
-    }
-
     public void setSong (Song song) {
         if (song == null) return;
         this.currentSong.set(song);

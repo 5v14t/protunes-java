@@ -117,19 +117,7 @@ public class PlayerView extends HBox {
         // show options to add the song to a playlist
     }
 
-    public void onPress() {
-        MediaPlayer.Status status = playerManager.statusProperty().get();
-        if (status == null) return; // no song loaded
-
-        resumeAfterSeek = status == MediaPlayer.Status.PLAYING;
-    }
-
-    public void onReleaseThumb() {
-        if (playerManager.statusProperty().get() == null) return;
-
-        playerManager.seek(Duration.millis(sldProgressBar.getValue()));
-        if (resumeAfterSeek) playerManager.play();
-    }
+    public void onReleaseThumb() { playerManager.seek(Duration.millis(sldProgressBar.getValue())); }
 
     public void updateSliderValue(Double value) {
         String stop = "to right, white " + value + "%, rgba(0,0,0,0.3) " + value + "%";
