@@ -85,7 +85,9 @@ public class ProTunesController {
         MenuItem songDelete = new MenuItem("Delete Song");
         MenuItem songAdd = new MenuItem("Add to Playlist");
         MenuItem songEdit = new MenuItem("Edit Song");
-        sMenu.getItems().addAll(songDelete, songAdd, songEdit);
+        MenuItem songNext = new MenuItem("Play next");
+        MenuItem songQueue = new MenuItem("Add to queue");
+        sMenu.getItems().addAll(songDelete, songAdd, songEdit, songNext, songQueue);
         songDelete.setOnAction(e -> {
             Object s = tableSongs.getSelectionModel().getSelectedItem();
             if (s instanceof Song song) {
@@ -101,6 +103,22 @@ public class ProTunesController {
                 editSong(song);
             }
         });
+        
+        songNext.setOnAction(e -> {
+            Object s = tableSongs.getSelectionModel().getSelectedItem();
+            if (s instanceof Song song) {
+                playNext();
+            }
+        });
+
+        songQueue.setOnAction(e -> {
+            Object s = tableSongs.getSelectionModel().getSelectedItem();
+            if (s instanceof Song song) {
+                addToQueue();
+            }
+        });
+        
+        
 
         tableSongs.setContextMenu(sMenu);
 
@@ -132,6 +150,13 @@ public class ProTunesController {
                 removeFromPlaylist(song);
             }});
         sectionPlaylist.getListView().setContextMenu(linkMenu);
+    }
+
+    private void addToQueue() {
+    }
+
+    private void playNext() {
+        
     }
 
 
