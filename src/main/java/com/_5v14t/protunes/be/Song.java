@@ -47,7 +47,6 @@ public class Song {
     public String getGenre() {return genre;}
 
     public void getFile(Path path) {
-        this.file = new File(path.toFile().getAbsolutePath());
         this.file = new File(path.toFile().getPath());
         this.media = null;
     }

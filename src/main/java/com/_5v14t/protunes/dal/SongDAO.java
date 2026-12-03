@@ -6,10 +6,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
 import java.io.File;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.sql.*;
-import java.util.ArrayList;
 
 public class SongDAO {
     private final ConnectionManager cm = new ConnectionManager();
@@ -21,7 +18,7 @@ public class SongDAO {
             ps.setString(1, song.getTitle());
             ps.setString(2, song.getArtist());
             ps.setString(3, song.getGenre());
-            ps.setString(4, song.getFile().getAbsolutePath());
+            ps.setString(4, song.getFile() == null ? null : song.getFile().getName());
             ps.setInt(5, song.getDurationSeconds());
             ps.executeUpdate();
 
@@ -100,7 +97,7 @@ public class SongDAO {
             ps.setString(1, song.getTitle());
             ps.setString(2, song.getArtist());
             ps.setString(3, song.getGenre());
-            ps.setString(4, song.getFile() == null ? null : song.getFile().getAbsolutePath());
+            ps.setString(4, song.getFile() == null ? null : song.getFile().getName());
             ps.setInt(5, song.getDurationSeconds());
             ps.setInt(6, song.getId());
 
@@ -111,29 +108,6 @@ public class SongDAO {
     }
 
 
-    public ArrayList<Song> SearchDatabase(String search) {
-        String sql = "SELECT * FROM Songs WHERE Title LIKE ? OR Artist LIKE ?";
-        ArrayList<Song> songs = new ArrayList<>();
-        try (Connection conn = cm.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)){
-            String pattern = "%" + search + "%";
-            ps.setString(1, pattern);
-            ps.setString(2, pattern);
-            try (ResultSet rs = ps.executeQuery()){
-                while (rs.next()) {
-                    int id = rs.getInt("id");
-                    String artist = rs.getString("Artist");
-                    String title = rs.getString("Title");
-                    String genre = rs.getString("Genre");
-                    File file = toFile(rs.getString("Filepath"));
-                    songs.add(new Song(id, title, artist, genre, file, rs.getInt("Duration")));
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-        return songs;
-    }
 
     public void newLink(Playlist playlist, Song song) {
         String sql = "INSERT INTO PlaylistSongs (PlaylistID, SongID) VALUES (?, ?)";
@@ -168,7 +142,7 @@ public class SongDAO {
     }
 
     private File toFile(String path) {
-        return path == null ? null : new File(path);
+        return path == null ? null : new File("songs", new File(path).getName());
     }
 
 }
