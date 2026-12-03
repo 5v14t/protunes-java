@@ -2,6 +2,8 @@ package com._5v14t.protunes.dal;
 
 import com._5v14t.protunes.be.Playlist;
 import com._5v14t.protunes.be.Song;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 
 import java.io.File;
 import java.nio.file.Path;
@@ -13,13 +15,14 @@ public class SongDAO {
     private final ConnectionManager cm = new ConnectionManager();
 
     public void addSong(Song song) {
-        String sql = "INSERT INTO Songs (Title, Artist, Genre, Filepath) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO Songs (Title, Artist, Genre, Filepath, Duration) VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = cm.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, song.getTitle());
             ps.setString(2, song.getArtist());
             ps.setString(3, song.getGenre());
             ps.setString(4, song.getFile().getAbsolutePath());
+            ps.setInt(5, song.getDurationSeconds());
             ps.executeUpdate();
 
         } catch (SQLException e) {
@@ -36,7 +39,7 @@ public class SongDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     song = new Song(rs.getInt("id"), rs.getString("Title"), rs.getString("Artist"),
-                            rs.getString("Genre"), toFile(rs.getString("Filepath")));
+                            rs.getString("Genre"), toFile(rs.getString("Filepath")), rs.getInt("Duration"));
                 }
             }
         } catch (SQLException e) {
@@ -46,9 +49,9 @@ public class SongDAO {
     }
 
 
-    public ArrayList<Song> getAllSongs() {
+    public ObservableList<Song> getAllSongs() {
         String sql = "SELECT * FROM Songs";
-        ArrayList<Song> songs = new ArrayList<>();
+        ObservableList<Song> songs = FXCollections.observableArrayList();
         try (Connection conn = cm.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -58,7 +61,7 @@ public class SongDAO {
                 String title = rs.getString("Title");
                 String genre = rs.getString("Genre");
                 File file = toFile(rs.getString("Filepath"));
-                songs.add(new Song(id, title, artist, genre, file));
+                songs.add(new Song(id, title, artist, genre, file, rs.getInt("Duration")));
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -89,15 +92,17 @@ public class SongDAO {
         }
     }
 
-    public void updateDatabaseSong(Song song, String title, String artist, String genre) {
-        String sql = "UPDATE Songs SET Title = ?, Artist = ?, Genre= ? WHERE Id = ?";
+    public void updateDatabaseSong(Song song) {
+        String sql = "UPDATE Songs SET Title = ?, Artist = ?, Genre= ?, Filepath= ?, Duration= ? WHERE Id = ?";
 
         try (Connection conn = cm.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, title);
-            ps.setString(2, artist);
-            ps.setString(3, genre);
-            ps.setInt(4, song.getId());
+            ps.setString(1, song.getTitle());
+            ps.setString(2, song.getArtist());
+            ps.setString(3, song.getGenre());
+            ps.setString(4, song.getFile() == null ? null : song.getFile().getAbsolutePath());
+            ps.setInt(5, song.getDurationSeconds());
+            ps.setInt(6, song.getId());
 
             ps.executeUpdate();
         } catch (SQLException e) {
@@ -121,7 +126,7 @@ public class SongDAO {
                     String title = rs.getString("Title");
                     String genre = rs.getString("Genre");
                     File file = toFile(rs.getString("Filepath"));
-                    songs.add(new Song(id, title, artist, genre, file));
+                    songs.add(new Song(id, title, artist, genre, file, rs.getInt("Duration")));
                 }
             }
         } catch (SQLException e) {

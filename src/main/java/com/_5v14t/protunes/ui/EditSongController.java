@@ -53,9 +53,9 @@ public class EditSongController {
     }
 
     public void editSong() {
-        sm.editSong(songToUpdate, lblTitle.getText(), lblArtist.getText(), lblGenre.getText());
         Stage s = (Stage) lblTitle.getScene().getWindow();
-        s.close();
+        sm.editSong(songToUpdate, lblTitle.getText(), lblArtist.getText(),
+                lblGenre.getText(), selectedFile, s::close);
     }
 
 

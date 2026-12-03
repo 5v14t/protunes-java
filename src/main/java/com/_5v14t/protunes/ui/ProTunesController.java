@@ -8,7 +8,9 @@ import com._5v14t.protunes.bll.SongManager;
 import com._5v14t.protunes.ui.components.PlayerView;
 import com._5v14t.protunes.ui.components.SectionView;
 import com._5v14t.protunes.ui.components.SongCell;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -29,6 +31,7 @@ public class ProTunesController {
     @FXML private TableColumn<Song, String> colDuration;
     @FXML private PlayerView playerView;
     @FXML private Button btnAdd;
+    @FXML private Label lblItemsInSection;
 
     Playlist selectedPlaylist;
     PlaylistManager pm = new PlaylistManager();
@@ -41,12 +44,11 @@ public class ProTunesController {
     private void initialize() {
         sectionPlaylists.setAddAction(event -> createPlaylist());
         playerView.setPlayerManager(player);
-
         sectionPlaylist.getListView().setCellFactory(param -> new SongCell());
         sectionPlaylists.getListView().getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, newPlaylist) -> {
             showPlaylist(newPlaylist);
         });
-
+        lblItemsInSection.textProperty().bind(Bindings.size(tableSongs.getItems()).asString());
         setupContextMenus();
         updateLists();
     }
@@ -54,8 +56,10 @@ public class ProTunesController {
     public void updateLists(){
         sectionPlaylists.getListView().setItems(FXCollections.observableArrayList(pm.getPlaylists()));
         sectionPlaylists.setItemAmount(sectionPlaylists.getListView().getItems().size());
+        sectionPlaylist.setItemAmount(sectionPlaylist.getListView().getItems().size());
         if(selectedPlaylist != null){
             showPlaylist(selectedPlaylist);
+
         }
 
         tableSongs.setItems(FXCollections.observableArrayList(sm.getAllSongs()));
@@ -68,8 +72,6 @@ public class ProTunesController {
             int s = (int) d.toSeconds();
             return new SimpleStringProperty(String.format("%d:%02d", s / 60, s % 60));
         });
-
-
 
     }
 
@@ -153,6 +155,7 @@ public class ProTunesController {
         }
         sectionPlaylist.getListView().getItems().setAll(pm.getSongsOnPlaylist(playlist));
         selectedPlaylist = playlist;
+        sectionPlaylist.setItemAmount(sectionPlaylist.getListView().getItems().size());
     }
 
 
