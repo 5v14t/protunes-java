@@ -4,6 +4,9 @@ import com._5v14t.protunes.be.Song;
 import javafx.beans.property.*;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
+
 import javafx.util.Duration;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.Media;
@@ -11,6 +14,7 @@ import javafx.scene.media.MediaPlayer.Status;
 
 public class PlayerManager {
     private MediaPlayer                         mediaPlayer;
+    private MediaPlayer                         nextMediaPlayer;
     private final ObjectProperty<Song>          currentSong = new SimpleObjectProperty<>();
     private final StringProperty                title = new SimpleStringProperty();
     private final StringProperty                artist = new SimpleStringProperty();
@@ -18,6 +22,9 @@ public class PlayerManager {
     private final ObjectProperty<BufferedImage> artwork = new SimpleObjectProperty<>();
     private final ObjectProperty<Duration>      totalDuration = new SimpleObjectProperty<>();
     private final ObjectProperty<Status>        status = new SimpleObjectProperty<>();
+
+    private List<Song>                          queue = new ArrayList<>();
+    private List<Song>                          history = new ArrayList<>();
 
 
     public PlayerManager() {
