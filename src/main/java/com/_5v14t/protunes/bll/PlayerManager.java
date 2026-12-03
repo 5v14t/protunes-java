@@ -30,6 +30,9 @@ public class PlayerManager {
         Media media = new Media(song.getFile().toURI().toString());
         if (mediaPlayer != null) mediaPlayer.stop();
         mediaPlayer = new MediaPlayer(media);
+        mediaPlayer.setOnEndOfMedia(() -> {
+            mediaPlayer.stop();
+        });
         status.bind(mediaPlayer.statusProperty());
 
         this.title.set(song.getTitle());
