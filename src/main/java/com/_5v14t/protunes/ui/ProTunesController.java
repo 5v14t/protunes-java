@@ -12,6 +12,9 @@ import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -32,13 +35,14 @@ public class ProTunesController {
     @FXML private PlayerView playerView;
     @FXML private Button btnAdd;
     @FXML private Label lblItemsInSection;
+    @FXML private TextField filterField;
 
     Playlist selectedPlaylist;
     PlaylistManager pm = new PlaylistManager();
     SongManager sm = new SongManager();
     PlayerManager player = new PlayerManager();
-
-
+    private final ObservableList<Song> songs = FXCollections.observableArrayList();
+    private FilteredList<Song> filteredSongs;
 
     @FXML
     private void initialize() {
@@ -51,7 +55,19 @@ public class ProTunesController {
         sectionPlaylists.getListView().getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, newPlaylist) -> {
             showPlaylist(newPlaylist);
         });
-        lblItemsInSection.textProperty().bind(Bindings.size(tableSongs.getItems()).asString());
+
+        filteredSongs = new FilteredList<>(songs);
+        // SortedList keeps the column-header sorting working
+        SortedList<Song> sortedSongs = new SortedList<>(filteredSongs);
+        sortedSongs.comparatorProperty().bind(tableSongs.comparatorProperty());
+        tableSongs.setItems(sortedSongs);
+
+        filterField.textProperty().addListener((obs, oldText, newText) -> {
+            String query = newText == null ? "" : newText.trim().toLowerCase();
+            filteredSongs.setPredicate(song -> query.isEmpty() || matches(song, query));
+        });
+
+        lblItemsInSection.textProperty().bind(Bindings.size(filteredSongs).asString());
         setupContextMenus();
         updateLists();
     }
@@ -65,7 +81,7 @@ public class ProTunesController {
 
         }
 
-        tableSongs.setItems(FXCollections.observableArrayList(sm.getAllSongs()));
+        songs.setAll(sm.getAllSongs());
         colTitle.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTitle()));
         colArtist.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getArtist()));
         colGenre.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getGenre()));
@@ -284,6 +300,19 @@ public class ProTunesController {
     }
 
 
+    private boolean matches(Song song, String query) {
+        String text = (nullToEmpty(song.getTitle()) + " "
+                + nullToEmpty(song.getArtist()) + " "
+                + nullToEmpty(song.getGenre())).toLowerCase();
+        for (String word : query.split("\\s+")) {
+            if (!text.contains(word)) return false;
+        }
+        return true;
+    }
+
+    private String nullToEmpty(String s) {
+        return s == null ? "" : s;
+    }
 
     // PLAYING MUSIC
     public void handleDoubleClick(javafx.scene.input.MouseEvent mouseEvent) {
@@ -292,4 +321,7 @@ public class ProTunesController {
             player.loadSong(song);
         }
     }
+
+
+
 }
