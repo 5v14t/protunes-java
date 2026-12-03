@@ -1,0 +1,12 @@
+.list-cell {
+    -fx-border-width: 2px 0 2px 0;
+    -fx-border-color: transparent;
+}
+
+.list-cell:drop-above {
+    -fx-border-color: #3b82f6 transparent transparent transparent;
+}
+
+.list-cell:drop-below {
+    -fx-border-color: transparent transparent #3b82f6 transparent;
+}

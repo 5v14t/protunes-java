@@ -45,6 +45,9 @@ public class ProTunesController {
         sectionPlaylists.setAddAction(event -> createPlaylist());
         playerView.setPlayerManager(player);
         sectionPlaylist.getListView().setCellFactory(param -> new SongCell());
+        /*sectionPlaylist.getListView().getStylesheets().add(
+                getClass().getResource("css/SongCell.css").toExternalForm()
+        );*/
         sectionPlaylists.getListView().getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, newPlaylist) -> {
             showPlaylist(newPlaylist);
         });
@@ -114,7 +117,7 @@ public class ProTunesController {
             }});
         rename.setOnAction(event -> {
             Object selected = sectionPlaylists.getListView().getSelectionModel().getSelectedItem();
-            if (selected instanceof Playlist playlist) {
+            if (selected instanceof Playlist) {
                 renamePlaylist();
             }});
         sectionPlaylists.getListView().setContextMenu(plMenu);
