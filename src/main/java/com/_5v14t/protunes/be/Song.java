@@ -48,6 +48,7 @@ public class Song {
 
     public void getFile(Path path) {
         this.file = new File(path.toFile().getAbsolutePath());
+        this.file = new File(path.toFile().getPath());
         this.media = null;
     }
     public File getFile() {return file;}
