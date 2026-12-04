@@ -37,7 +37,7 @@
 
         </HBox>
 
-        <ListView fx:id="lstSection" prefWidth="155" style="-fx-background-color: transparent;" VBox.vgrow="ALWAYS" stylesheets="@css/List.css">
+        <ListView fx:id="lstSection" onMouseClicked="#handleDoubleClick" prefWidth="155" style="-fx-background-color: transparent;" VBox.vgrow="ALWAYS" stylesheets="@css/List.css">
          <contextMenu>
             <ContextMenu fx:id="ctmDelete" />
          </contextMenu></ListView>

@@ -14,7 +14,6 @@ import javafx.scene.media.MediaPlayer.Status;
 
 public class PlayerManager {
     private MediaPlayer                         mediaPlayer;
-    private MediaPlayer                         nextMediaPlayer;
     private final ObjectProperty<Song>          currentSong = new SimpleObjectProperty<>();
     private final StringProperty                title = new SimpleStringProperty();
     private final StringProperty                artist = new SimpleStringProperty();
@@ -33,13 +32,11 @@ public class PlayerManager {
         );
     }
 
-    public void loadSong(Song song) {
+    private void loadSong(Song song) {
         Media media = new Media(song.getFile().toURI().toString());
         if (mediaPlayer != null) mediaPlayer.stop();
         mediaPlayer = new MediaPlayer(media);
-        mediaPlayer.setOnEndOfMedia(() -> {
-            mediaPlayer.stop();
-        });
+        mediaPlayer.setOnEndOfMedia(this::onEndOfMedia);
         status.bind(mediaPlayer.statusProperty());
 
         this.title.set(song.getTitle());
@@ -89,5 +86,40 @@ public class PlayerManager {
 
     public ReadOnlyObjectProperty<MediaPlayer.Status> statusProperty() {
         return this.status;
+    }
+
+    public void addToQueue(Song song) {
+        queue.add(song);
+
+        if (mediaPlayer == null || mediaPlayer.getStatus() == Status.STOPPED) playNextSong();
+    }
+
+    public void queueNext(Song song) {
+        queue.addFirst(song);
+    }
+
+    public void clearQueue() {
+        queue = new ArrayList<>();
+    }
+
+    private void onEndOfMedia() {
+        if (queue.isEmpty()) mediaPlayer.stop();
+        else playNextSong();
+    }
+
+    public void playPrevious() {
+        if (history.isEmpty()) return;
+
+        queue.addFirst(currentSong.get());
+        setSong(history.removeLast());
+    }
+
+    public void playNextSong() {
+        if (currentSong.get() != null) history.add(currentSong.getValue());
+        setSong(queue.removeFirst());
+    }
+
+    public void startFromBeginning() {
+        loadSong(currentSong.get());
     }
 }

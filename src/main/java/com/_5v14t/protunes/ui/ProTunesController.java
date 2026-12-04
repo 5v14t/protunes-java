@@ -10,7 +10,6 @@ import com._5v14t.protunes.ui.components.SectionView;
 import com._5v14t.protunes.ui.components.SongCell;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -19,10 +18,12 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.io.IOException;
+import java.util.List;
 
 public class ProTunesController {
     @FXML private SectionView<Playlist> sectionPlaylists;
@@ -46,6 +47,7 @@ public class ProTunesController {
 
     @FXML
     private void initialize() {
+        sectionPlaylist.setPlayerManager(player);
         sectionPlaylists.setAddAction(event -> createPlaylist());
         playerView.setPlayerManager(player);
         sectionPlaylist.getListView().setCellFactory(param -> new SongCell());
@@ -103,13 +105,13 @@ public class ProTunesController {
         MenuItem songEdit = new MenuItem("Edit Song");
         MenuItem songNext = new MenuItem("Play next");
         MenuItem songQueue = new MenuItem("Add to queue");
-        sMenu.getItems().addAll(songDelete, songAdd, songEdit, songNext, songQueue);
         songDelete.setOnAction(e -> {
             Object s = tableSongs.getSelectionModel().getSelectedItem();
             if (s instanceof Song song) {
                 deleteSong(song);
             }
         });
+        sMenu.getItems().addAll(songDelete, songAdd, songEdit, songNext, songQueue);
 
         songAdd.setOnAction(e -> addSongToPlaylist());
 
@@ -123,14 +125,14 @@ public class ProTunesController {
         songNext.setOnAction(e -> {
             Object s = tableSongs.getSelectionModel().getSelectedItem();
             if (s instanceof Song song) {
-                playNext();
+                playNext(song);
             }
         });
 
         songQueue.setOnAction(e -> {
             Object s = tableSongs.getSelectionModel().getSelectedItem();
             if (s instanceof Song song) {
-                addToQueue();
+                addToQueue(song);
             }
         });
         
@@ -168,11 +170,12 @@ public class ProTunesController {
         sectionPlaylist.getListView().setContextMenu(linkMenu);
     }
 
-    private void addToQueue() {
+    private void addToQueue(Song song) {
+        player.addToQueue(song);
     }
 
-    private void playNext() {
-        
+    private void playNext(Song song) {
+        player.queueNext(song);
     }
 
 
@@ -315,13 +318,19 @@ public class ProTunesController {
     }
 
     // PLAYING MUSIC
-    public void handleDoubleClick(javafx.scene.input.MouseEvent mouseEvent) {
-        if (mouseEvent.getClickCount() == 2){
-            Song song = tableSongs.getSelectionModel().getSelectedItem();
-            player.loadSong(song);
+    public void handleDoubleClick(MouseEvent mouseEvent) {
+        if (mouseEvent.getClickCount() == 2) {
+            if (tableSongs.getItems().getFirst() != null) {
+                Song selectedSong = tableSongs.getSelectionModel().getSelectedItem();
+                List<Song> list = tableSongs.getItems().stream().toList();
+                int startingIndex = list.indexOf(selectedSong);
+                player.setSong(list.get(startingIndex));
+                player.clearQueue();
+
+                list.forEach((song) -> {
+                    if (list.indexOf(song) > startingIndex) player.addToQueue(song);
+                });
+            }
         }
     }
-
-
-
 }

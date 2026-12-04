@@ -92,24 +92,17 @@ public class PlayerView extends HBox {
         );
     }
 
-    // TODO
     public void backwardBtnClicked() {
-        // Access the Player Manager
-        // Check if the song is less than 6 sec in
-            // play precious song
-        // else
-            // start the song from the beginning
+        if (sldProgressBar.getValue() < 6000) playerManager.playPrevious();
+        else playerManager.startFromBeginning();
     }
 
-    // TODO
     public void playBtnClicked() {
         playerManager.togglePlayback();
     }
 
-    // TODO
     public void forwardBtnClicked() {
-        // Access the playerManager Manager
-        // play the next song
+        playerManager.playNextSong();
     }
 
     // TODO

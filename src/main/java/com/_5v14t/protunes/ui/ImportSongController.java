@@ -35,7 +35,7 @@ public class ImportSongController {
         File f = fc.showOpenDialog(filepath.getScene().getWindow());
         if (f != null) {
             selectedFile = f;
-            filepath.setText(f.getAbsolutePath());
+            filepath.setText(f.getPath());
         }
     }
 

@@ -6,7 +6,7 @@ import java.util.List;
 
 public class Playlist {
     private String playlistName;
-    private final ArrayList<Song> songs = new ArrayList<>();
+    private final List<Song> songs = new ArrayList<>();
     private int id;
 
 // constructor
