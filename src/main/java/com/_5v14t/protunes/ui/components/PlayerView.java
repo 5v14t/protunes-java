@@ -26,9 +26,11 @@ public class PlayerView extends HBox {
     @FXML private Label       lblSongTitle;
     @FXML private Label       lblSongArtist;
     @FXML private Slider      sldProgressBar;
+    @FXML private Slider      sldVolume;
     @FXML private Button      btnMore;
     private PlayerManager     playerManager;
     private boolean           resumeAfterSeek;
+
 
     public PlayerView() {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("PlayerView.fxml"));
@@ -90,6 +92,8 @@ public class PlayerView extends HBox {
                     }
                 }
         );
+
+        handleVolume();
     }
 
     public void backwardBtnClicked() {
@@ -108,6 +112,14 @@ public class PlayerView extends HBox {
     // TODO
     public void showMore() {
         // show options to add the song to a playlist
+    }
+
+
+    public void handleVolume() {
+        sldVolume.setMin(0);
+        sldVolume.setMax(1);
+        sldVolume.setValue(0.5);
+        sldVolume.valueProperty().bindBidirectional(playerManager.volumeProperty());
     }
 
     public void onReleaseThumb() { playerManager.seek(Duration.millis(sldProgressBar.getValue())); }

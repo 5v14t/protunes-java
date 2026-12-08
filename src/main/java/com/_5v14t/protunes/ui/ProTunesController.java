@@ -47,6 +47,7 @@ public class ProTunesController {
 
     @FXML
     private void initialize() {
+
         sectionPlaylist.setPlayerManager(player);
         sectionPlaylists.setAddAction(event -> createPlaylist());
         playerView.setPlayerManager(player);

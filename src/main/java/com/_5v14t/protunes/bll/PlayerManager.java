@@ -21,6 +21,7 @@ public class PlayerManager {
     private final ObjectProperty<BufferedImage> artwork = new SimpleObjectProperty<>();
     private final ObjectProperty<Duration>      totalDuration = new SimpleObjectProperty<>();
     private final ObjectProperty<Status>        status = new SimpleObjectProperty<>();
+    private final DoubleProperty                volume = new SimpleDoubleProperty(0.5);
 
     private List<Song>                          queue = new ArrayList<>();
     private List<Song>                          history = new ArrayList<>();
@@ -39,6 +40,7 @@ public class PlayerManager {
         mediaPlayer.setOnEndOfMedia(this::onEndOfMedia);
         status.bind(mediaPlayer.statusProperty());
 
+        mediaPlayer.volumeProperty().bind(volume);
         this.title.set(song.getTitle());
         this.artist.set(song.getArtist());
         this.progress.bind(mediaPlayer.currentTimeProperty());
@@ -48,6 +50,7 @@ public class PlayerManager {
     }
 
     public void togglePlayback() {
+        if (mediaPlayer == null) return;
         if (mediaPlayer.getStatus() == MediaPlayer.Status.PLAYING) {
             mediaPlayer.pause();
         } else {
@@ -81,6 +84,7 @@ public class PlayerManager {
     }
 
     public void seek(Duration seekTime) {
+        if (mediaPlayer == null) return;
         mediaPlayer.seek(seekTime);
     }
 
@@ -115,11 +119,15 @@ public class PlayerManager {
     }
 
     public void playNextSong() {
-        if (currentSong.get() != null) history.add(currentSong.getValue());
+        if (queue.isEmpty()) return;   // nothing to skip to
+
+        if (currentSong.get() != null) history.add(currentSong.get());
         setSong(queue.removeFirst());
     }
 
     public void startFromBeginning() {
         loadSong(currentSong.get());
     }
+
+    public DoubleProperty volumeProperty() { return volume; }
 }
