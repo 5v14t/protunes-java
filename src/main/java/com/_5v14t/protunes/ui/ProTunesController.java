@@ -76,6 +76,15 @@ public class ProTunesController {
         lblItemsInSection.textProperty().bind(Bindings.size(filteredSongs).asString());
         setupContextMenus();
         updateLists();
+
+        // Listener for updating the playlist name, at the top of sectionPlaylist
+        sectionPlaylists.getListView().getSelectionModel().selectedItemProperty().addListener(
+                (observable, oldPlaylist, newPlaylist) -> {
+                    if (newPlaylist != null) {
+                        sectionPlaylist.setTitle(newPlaylist.getName());
+                    }
+                }
+        );
     }
 
     public void updateLists(){
@@ -97,6 +106,7 @@ public class ProTunesController {
             int s = (int) d.toSeconds();
             return new SimpleStringProperty(String.format("%d:%02d", s / 60, s % 60));
         });
+
 
     }
 

@@ -42,6 +42,7 @@ public class SectionView<T> extends StackPane {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+        setTitle("");
     }
 
     public void setTitle(String title) {
