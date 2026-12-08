@@ -44,7 +44,6 @@ public class SongItem extends HBox {
     }
 
     public void setCover(BufferedImage cover) {
-        if (cover == null) return;
-        imgCover.setImage(SwingFXUtils.toFXImage(cover, null));
+        imgCover.setImage(cover == null ? null : SwingFXUtils.toFXImage(cover, null));
     }
 }
