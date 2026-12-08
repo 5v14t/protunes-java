@@ -16,8 +16,6 @@ import javafx.util.Duration;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 
-import static java.awt.Color.white;
-
 public class PlayerView extends HBox {
     @FXML private Button      btnBackward;
     @FXML private Button      btnPlayPause;
