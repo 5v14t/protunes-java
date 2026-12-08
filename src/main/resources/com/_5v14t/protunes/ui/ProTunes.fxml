@@ -21,16 +21,17 @@
             <Label style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-font-family:'SF Pro Bold'; " text="ProTunes" textFill="WHITE" />
         </center>
     </HeaderBar>
-    <SplitPane dividerPositions="0.22" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" style="-fx-background-color: transparent; -fx-padding: 0;" stylesheets="@css/ProTunesSplitPane.css" VBox.vgrow="ALWAYS">
+    <SplitPane dividerPositions="0.22, 0.5" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" style="-fx-background-color: transparent; -fx-padding: 0;" stylesheets="@css/ProTunesSplitPane.css" VBox.vgrow="ALWAYS">
         <SectionView fx:id="sectionPlaylists" buttonText="Create" minWidth="150.0" title="Playlists" SplitPane.resizableWithParent="false" />
 
         <HBox minWidth="200.0" spacing="8.0">
             <SectionView fx:id="sectionPlaylist" showButton="false" title="Playlist Name" HBox.hgrow="ALWAYS" />
-            <Button cache="true" ellipsisString="" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" onAction="#addSongToPlaylist" prefWidth="30.0" style="-fx-background-color: #7B7B98; -fx-background-radius: 7;" text="􀄪" textOverrun="LEADING_WORD_ELLIPSIS" HBox.hgrow="NEVER">
-           <font>
-              <Font name="SF Pro Text Bold" size="11.0" />
-           </font></Button>
         </HBox>
+         <Button cache="true" ellipsisString="" maxHeight="1.7976931348623157E308" maxWidth="-Infinity" minWidth="-Infinity" onAction="#addSongToPlaylist" prefWidth="30.0" style="-fx-background-color: #7B7B98; -fx-background-radius: 7;" text="􀄪" textOverrun="LEADING_WORD_ELLIPSIS">
+        <font>
+           <Font name="SF Pro Text Bold" size="11.0" />
+        </font>
+      </Button>
 
             <StackPane minWidth="330.0" style="-fx-background-color: rgba(255,255,255,0.1); -fx-background-radius: 10;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
 
@@ -42,12 +43,13 @@
 
                     <HBox alignment="CENTER" fillHeight="false">
 
-                        <Label prefHeight="24.0" prefWidth="120.0" text="Songs" textFill="WHITE" HBox.hgrow="ALWAYS">
+                        <Label text="Songs" textFill="WHITE" HBox.hgrow="NEVER">
                             <font>
                                 <Font name="SF Pro Display Bold" size="20" />
                             </font>
                         </Label>
-                  <TextField fx:id="filterField" prefHeight="25.0" prefWidth="406.0" promptText="Filter" style="-fx-background-color: GRAY; -fx-border-color: transparent; -fx-background-radius: 7;" HBox.hgrow="ALWAYS">
+               <Region HBox.hgrow="ALWAYS" />
+                  <TextField fx:id="filterField" promptText="Filter" style="-fx-background-color: GRAY; -fx-border-color: transparent; -fx-background-radius: 7;" HBox.hgrow="ALWAYS">
                      <font>
                         <Font size="12.0" />
                      </font>
@@ -55,7 +57,7 @@
 
                         <Region HBox.hgrow="ALWAYS" />
 
-                        <Label fx:id="lblItemsInSection" style="-fx-opacity: 0.4;" text="30" textFill="WHITE">
+                        <Label fx:id="lblItemsInSection" style="-fx-opacity: 0.4;" text="30" textFill="WHITE" HBox.hgrow="NEVER">
                             <font>
                                 <Font name="SF Pro Display Regular" size="10" />
                             </font>
