@@ -2,7 +2,6 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ContextMenu?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.layout.HBox?>
@@ -37,10 +36,7 @@
 
         </HBox>
 
-        <ListView fx:id="lstSection" onMouseClicked="#handleDoubleClick" prefWidth="155" style="-fx-background-color: transparent;" VBox.vgrow="ALWAYS" stylesheets="@css/List.css">
-         <contextMenu>
-            <ContextMenu fx:id="ctmDelete" />
-         </contextMenu></ListView>
+        <ListView fx:id="lstSection" onMouseClicked="#handleDoubleClick" prefWidth="155" style="-fx-background-color: transparent;" VBox.vgrow="ALWAYS" stylesheets="@css/List.css" />
 
     </VBox>
 

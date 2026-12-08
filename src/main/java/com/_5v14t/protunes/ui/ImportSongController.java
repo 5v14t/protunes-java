@@ -1,10 +1,8 @@
 package com._5v14t.protunes.ui;
 
-import com._5v14t.protunes.be.Song;
 import com._5v14t.protunes.bll.SongManager;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
-import javafx.scene.media.MediaPlayer;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
@@ -19,9 +17,6 @@ public class ImportSongController {
     @FXML private TextField filepath;
 
     private File selectedFile;
-    private MediaPlayer durationReader;
-
-
     // Browse button: only picks the file
     @FXML
     private void chooseFile() {

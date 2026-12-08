@@ -7,7 +7,6 @@ import javafx.collections.ObservableList;
 import javafx.scene.media.MediaPlayer;
 
 import java.io.File;
-import java.util.ArrayList;
 
 public class SongManager {
     SongDAO sd = new SongDAO();
@@ -30,10 +29,6 @@ public class SongManager {
             sd.addSong(song);          // couldn't read the file: saved with duration 0
             onDone.run();
         });
-    }
-
-    public void createNewSong(Song song) {
-        sd.addSong(song);
     }
 
     public ObservableList<Song> getAllSongs(){

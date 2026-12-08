@@ -23,10 +23,6 @@ public class EditSongController {
     private Song songToUpdate;
     SongManager sm = new SongManager();
 
-    public EditSongController() {
-
-    }
-
     @FXML
     private void chooseFile() {
         FileChooser fc = new FileChooser();

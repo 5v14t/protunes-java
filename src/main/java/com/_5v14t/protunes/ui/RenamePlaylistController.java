@@ -10,7 +10,6 @@ public class RenamePlaylistController {
     @FXML
     private TextField lblPlaylistTitle;
     PlaylistManager pm = new PlaylistManager();
-    ProTunesController ptc;
     private Playlist listToRename;
 
     public void setPlaylistToRename(Playlist listToRename) {
@@ -22,9 +21,5 @@ public class RenamePlaylistController {
         pm.renamePlaylist(listToRename, lblPlaylistTitle.getText());
         Stage s = (Stage) lblPlaylistTitle.getScene().getWindow();
         s.close();
-    }
-
-    public void setMainController(ProTunesController proTunesController) {
-        this.ptc = proTunesController;
     }
 }

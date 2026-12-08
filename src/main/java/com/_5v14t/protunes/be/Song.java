@@ -51,10 +51,6 @@ public class Song {
     public String getArtist() {return artist;}
     public String getGenre() {return genre;}
 
-    public void getFile(Path path) {
-        this.file = new File(path.toFile().getPath());
-        this.media = null;
-    }
     public File getFile() {return file;}
 
     public BufferedImage getArtwork() {return artwork;}
@@ -77,18 +73,12 @@ public class Song {
     public void setArtist(String artist) {this.artist = artist;}
     public void setGenre(String genre) {this.genre = genre;}
     public void setFile(Path path) {this.file = new File(path.toString());}
-    public void setArtwork(BufferedImage artwork) {this.artwork = artwork;}
     public void setDuration(Duration duration) { this.duration = duration; }
 
     // Other
     @Override
     public String toString() {
         return title + " - " + artist;
-    }
-
-    public String getFormattedDuration() {
-        int total = getDurationSeconds();
-        return String.format("%d:%02d", total / 60, total % 60);
     }
 
     private BufferedImage getImage(File songFile) {

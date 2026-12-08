@@ -30,39 +30,6 @@ public class PlaylistDAO {
         return songs;
     }
 
-    public int getNextId(){
-        int nextId = 0;
-        String sql = "SELECT MAX(SongID) FROM PlaylistSongs";
-        try (Connection conn = cm.getConnection();
-        PreparedStatement ps = conn.prepareStatement(sql)) {
-            ResultSet rs = ps.executeQuery();
-            if(rs.getInt("MAX(SongID)") > 0){
-                nextId = rs.getInt("MAX(SongID") + 1;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-        return nextId;
-    }
-
-
-    public Playlist getPlaylistByName(String name) {
-        String sql = "SELECT * FROM Playlists WHERE name = ?";
-        Playlist pl = null;
-        try (Connection conn = cm.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)){
-            ps.setString(1, name);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    pl = new Playlist(rs.getString("name"), rs.getInt("id"));
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-        return pl;
-    }
-
     public void addNewPlaylist(String name) {
         String sql = "INSERT INTO Playlists (name) VALUES (?)";
         try (Connection conn = cm.getConnection();

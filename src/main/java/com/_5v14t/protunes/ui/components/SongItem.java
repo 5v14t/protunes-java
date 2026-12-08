@@ -39,16 +39,8 @@ public class SongItem extends HBox {
         lblTitle.setText(title);
     }
 
-    public String getArtist() {
-        return lblArtist.getText();
-    }
-
     public void setArtist(String artist) {
         lblArtist.setText(artist);
-    }
-
-    public Image getCover() {
-        return imgCover.getImage();
     }
 
     public void setCover(BufferedImage cover) {

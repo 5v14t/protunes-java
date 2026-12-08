@@ -17,17 +17,13 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 
 public class PlayerView extends HBox {
-    @FXML private Button      btnBackward;
     @FXML private Button      btnPlayPause;
-    @FXML private Button      btnForward;
     @FXML private ImageView   imgCover;
     @FXML private Label       lblSongTitle;
     @FXML private Label       lblSongArtist;
     @FXML private Slider      sldProgressBar;
     @FXML private Slider      sldVolume;
-    @FXML private Button      btnMore;
     private PlayerManager     playerManager;
-    private boolean           resumeAfterSeek;
 
 
     public PlayerView() {

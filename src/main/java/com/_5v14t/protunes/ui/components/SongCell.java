@@ -2,9 +2,7 @@ package com._5v14t.protunes.ui.components;
 
 import com._5v14t.protunes.be.Song;
 import javafx.css.PseudoClass;
-import javafx.embed.swing.SwingFXUtils;
 import javafx.scene.control.ListCell;
-import javafx.scene.image.WritableImage;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;

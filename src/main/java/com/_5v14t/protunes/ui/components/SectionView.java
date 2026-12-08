@@ -13,7 +13,6 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -55,10 +54,6 @@ public class SectionView<T> extends StackPane {
 
     public void setItemAmount(int amount) {
         lblItemsInSection.setText(String.valueOf(amount));
-    }
-
-    public int getItemAmount() {
-        return Integer.parseInt(lblItemsInSection.getText());
     }
 
     public void setShowButton(boolean visibility) {

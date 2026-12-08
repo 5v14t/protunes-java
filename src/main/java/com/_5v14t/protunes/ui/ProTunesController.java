@@ -17,7 +17,14 @@ import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -34,7 +41,6 @@ public class ProTunesController {
     @FXML private TableColumn<Song, String> colArtist;
     @FXML private TableColumn<Song, String> colDuration;
     @FXML private PlayerView playerView;
-    @FXML private Button btnAdd;
     @FXML private Label lblItemsInSection;
     @FXML private TextField filterField;
 
@@ -52,9 +58,6 @@ public class ProTunesController {
         sectionPlaylists.setAddAction(event -> createPlaylist());
         playerView.setPlayerManager(player);
         sectionPlaylist.getListView().setCellFactory(param -> new SongCell());
-        /*sectionPlaylist.getListView().getStylesheets().add(
-                getClass().getResource("css/SongCell.css").toExternalForm()
-        );*/
         sectionPlaylists.getListView().getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, newPlaylist) -> {
             showPlaylist(newPlaylist);
         });
@@ -283,7 +286,6 @@ public class ProTunesController {
             Stage stage = new Stage();
 
             RenamePlaylistController ctrl = loader.getController();
-            ctrl.setMainController(this);
             Playlist listToRename = sectionPlaylists.getListView().getSelectionModel().getSelectedItem();
             ctrl.setPlaylistToRename(listToRename);
             stage.setScene(scene);

@@ -3,7 +3,6 @@ package com._5v14t.protunes.bll;
 import com._5v14t.protunes.be.Playlist;
 import com._5v14t.protunes.be.Song;
 import com._5v14t.protunes.dal.PlaylistDAO;
-import com._5v14t.protunes.ui.components.SongCell;
 
 import java.util.ArrayList;
 
@@ -12,7 +11,6 @@ public class PlaylistManager {
 
     public void createPlaylist(String name){
         pd.addNewPlaylist(name);
-        pd.getPlaylistByName(name);
     }
 
 
