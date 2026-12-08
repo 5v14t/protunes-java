@@ -16,6 +16,8 @@ public class ProTunesApplication extends Application {
         stage.initStyle(StageStyle.EXTENDED);
         stage.setTitle("ProTunes");
         stage.setScene(scene);
+        stage.setMinWidth(1000);
+        stage.setMinHeight(520);
         stage.show();
     }
 }
