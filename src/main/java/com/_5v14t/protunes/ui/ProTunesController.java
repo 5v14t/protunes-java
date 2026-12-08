@@ -224,8 +224,17 @@ public class ProTunesController {
     }
 
     public void deleteSong(Song song) {
-        sm.deleteSong(song);
-        updateLists();
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Delete Song");
+        alert.setHeaderText(null);
+        alert.setContentText("Delete \"" + song + "\"?");
+        alert.initOwner(tableSongs.getScene().getWindow());
+
+
+        if (alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+            sm.deleteSong(song);   // use whatever your PlaylistManager method is called
+            updateLists();
+        }
     }
 
     public void editSong(Song song) {
