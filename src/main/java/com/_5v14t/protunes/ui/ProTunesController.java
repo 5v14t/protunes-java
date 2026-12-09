@@ -175,7 +175,7 @@ public class ProTunesController {
 
     // METHODS REGARDING SONGS ON PLAYLISTS
     public void addSongToPlaylist(Song song){
-        sm.addSongtoPlaylist(selectedPlaylist, song);
+        pm.addSongToPlaylist(selectedPlaylist, song);
         showPlaylist(selectedPlaylist);
     }
 
@@ -185,7 +185,7 @@ public class ProTunesController {
 
     public void removeFromPlaylist(Song song){
         if(selectedPlaylist != null && song != null) {
-            sm.removeSongfromPlaylist(selectedPlaylist, song);
+            pm.removeSongFromPlaylist(selectedPlaylist, song);
             showPlaylist(selectedPlaylist);
         }
     }

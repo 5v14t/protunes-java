@@ -1,6 +1,5 @@
 package com._5v14t.protunes.bll;
 
-import com._5v14t.protunes.be.Playlist;
 import com._5v14t.protunes.be.Song;
 import com._5v14t.protunes.dal.SongDAO;
 import javafx.scene.media.Media;
@@ -40,12 +39,6 @@ public class SongManager {
        songs.forEach(song -> song.setArtwork(SongMetadataReader.getImage(song)));
        return songs;
     }
-
-    public void addSongtoPlaylist(Playlist playlist, Song song){
-        sd.newLink(playlist, song);
-    }
-
-    public void removeSongfromPlaylist(Playlist playlist, Song song){sd.removeLink(playlist, song);}
 
     public void deleteSong(Song song){sd.deleteSong(song);}
 

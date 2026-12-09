@@ -1,6 +1,5 @@
 package com._5v14t.protunes.dal;
 
-import com._5v14t.protunes.be.Playlist;
 import com._5v14t.protunes.be.Song;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -114,40 +113,6 @@ public class SongDAO {
     }
 
 
-
-    public void newLink(Playlist playlist, Song song) {
-        String sql = "INSERT INTO PlaylistSongs (PlaylistID, SongID, Position) " +
-                "VALUES (?, ?, (SELECT ISNULL(MAX(Position), -1) + 1 FROM PlaylistSongs WHERE PlaylistID = ?))";
-
-        try (Connection conn = cm.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setInt(1, playlist.getId());
-            ps.setInt(2, song.getId());
-            ps.setInt(3, playlist.getId());
-
-            ps.executeUpdate();
-
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-
-
-    public void removeLink(Playlist pl, Song song) {
-        String sql = "DELETE FROM PlaylistSongs WHERE PlaylistID = ? AND SongID = ?";
-
-        try (Connection conn = cm.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, pl.getId());
-            ps.setInt(2, song.getId());
-
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
 
     private File toFile(String path) {
         return path == null ? null : new File("songs", new File(path).getName());
