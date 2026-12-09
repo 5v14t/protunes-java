@@ -208,7 +208,7 @@ public class ProTunesController {
     // METHODS REGARDING SONGS ON PLAYLISTS
     public void addSongToPlaylist(){
         if(selectedPlaylist != null && tableSongs.getSelectionModel().getSelectedItem() != null) {
-            Song song = (Song) tableSongs.getSelectionModel().getSelectedItem();
+            Song song = tableSongs.getSelectionModel().getSelectedItem();
             sm.addSongtoPlaylist(selectedPlaylist, song);
             showPlaylist(selectedPlaylist);
         }
