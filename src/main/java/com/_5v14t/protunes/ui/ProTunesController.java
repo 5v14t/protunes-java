@@ -149,8 +149,6 @@ public class ProTunesController {
                 addToQueue(song);
             }
         });
-        
-        
 
         tableSongs.setContextMenu(sMenu);
 
@@ -222,7 +220,7 @@ public class ProTunesController {
 
     // METHODS REGARDING MANAGING SONGS
     public void addSong() {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("ImportSong.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("SongDialog.fxml"));
         try {
             Scene scene = new Scene(loader.load());
             Stage stage = new Stage();
@@ -251,10 +249,10 @@ public class ProTunesController {
     }
 
     public void editSong(Song song) {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("EditSong.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("SongDialog.fxml"));
         try {
             Scene scene = new Scene(loader.load());
-            EditSongController ctrl = loader.getController();
+            SongController ctrl = loader.getController();
             ctrl.setSong(song);
 
             Stage stage = new Stage();
@@ -273,7 +271,7 @@ public class ProTunesController {
 
     // METHODS REGARDING MANAGING PLAYLISTS
     public void createPlaylist() {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("CreatePlaylist.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("PlaylistDialog.fxml"));
         try {
             Scene scene = new Scene(loader.load());
             Stage stage = new Stage();
@@ -290,22 +288,21 @@ public class ProTunesController {
     }
 
     public void renamePlaylist() {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("RenamePlaylist.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("PlaylistDialog.fxml"));
         try {
             Scene scene = new Scene(loader.load());
             Stage stage = new Stage();
 
-            RenamePlaylistController ctrl = loader.getController();
+            PlaylistController ctrl = loader.getController();
             Playlist listToRename = sectionPlaylists.getListView().getSelectionModel().getSelectedItem();
             ctrl.setPlaylistToRename(listToRename);
+
             stage.setScene(scene);
             stage.initOwner(sectionPlaylists.getScene().getWindow());
             stage.showAndWait();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        // open fxml window for giving a playlist a name
-        // save the playlist
         updateLists();
     }
 
