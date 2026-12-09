@@ -4,6 +4,7 @@ import com._5v14t.protunes.be.Playlist;
 import com._5v14t.protunes.be.Song;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.util.Duration;
 
 import java.io.File;
 import java.sql.*;
@@ -19,7 +20,7 @@ public class SongDAO {
             ps.setString(2, song.getArtist());
             ps.setString(3, song.getGenre());
             ps.setString(4, song.getFile() == null ? null : song.getFile().getName());
-            ps.setInt(5, song.getDurationSeconds());
+            ps.setInt(5, song.getDuration() != null ? (int) song.getDuration().toSeconds() : 0);
             ps.executeUpdate();
 
         } catch (SQLException e) {
@@ -35,8 +36,10 @@ public class SongDAO {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    song = new Song(rs.getInt("id"), rs.getString("Title"), rs.getString("Artist"),
-                            rs.getString("Genre"), toFile(rs.getString("Filepath")), rs.getInt("Duration"));
+                    song = new Song(rs.getString("Title"), rs.getString("Artist"),
+                            rs.getString("Genre"), toFile(rs.getString("Filepath")));
+                    song.setID(rs.getInt("id"));
+                    song.setDuration(Duration.seconds(rs.getInt("Duration")));
                 }
             }
         } catch (SQLException e) {
@@ -53,12 +56,15 @@ public class SongDAO {
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                int id = rs.getInt("id");
                 String artist = rs.getString("Artist");
                 String title = rs.getString("Title");
                 String genre = rs.getString("Genre");
                 File file = toFile(rs.getString("Filepath"));
-                songs.add(new Song(id, title, artist, genre, file, rs.getInt("Duration")));
+                Song song = new Song(title, artist, genre, file);
+                song.setID(rs.getInt("id"));
+                song.setDuration(Duration.seconds(rs.getInt("Duration")));
+
+                songs.add(song);
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -98,7 +104,7 @@ public class SongDAO {
             ps.setString(2, song.getArtist());
             ps.setString(3, song.getGenre());
             ps.setString(4, song.getFile() == null ? null : song.getFile().getName());
-            ps.setInt(5, song.getDurationSeconds());
+            ps.setInt(5, song.getDuration() != null ? (int) song.getDuration().toSeconds() : 0);
             ps.setInt(6, song.getId());
 
             ps.executeUpdate();

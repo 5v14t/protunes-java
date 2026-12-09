@@ -3,10 +3,11 @@ package com._5v14t.protunes.bll;
 import com._5v14t.protunes.be.Playlist;
 import com._5v14t.protunes.be.Song;
 import com._5v14t.protunes.dal.SongDAO;
-import javafx.collections.ObservableList;
+import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
 import java.io.File;
+import java.util.List;
 
 public class SongManager {
     SongDAO sd = new SongDAO();
@@ -15,10 +16,13 @@ public class SongManager {
 
     public void createNewSong(String title, String artist, String genre, File file, Runnable onDone) {
         Song song = new Song(title, artist, genre, file);
-        durationReader = new MediaPlayer(song.getMedia());
+        song.setArtwork(SongMetadataReader.getImage(song));
+
+        Media songMedia = PlayerManager.getMediaOf(song);
+        durationReader = new MediaPlayer(songMedia);
 
         durationReader.setOnReady(() -> {
-            song.setDuration(song.getMedia().getDuration());
+            song.setDuration(songMedia.getDuration());
             durationReader.dispose();
             sd.addSong(song);
             onDone.run();
@@ -31,8 +35,10 @@ public class SongManager {
         });
     }
 
-    public ObservableList<Song> getAllSongs(){
-       return sd.getAllSongs();
+    public List<Song> getAllSongs(){
+       List<Song> songs = sd.getAllSongs();
+       songs.forEach(song -> song.setArtwork(SongMetadataReader.getImage(song)));
+       return songs;
     }
 
     public void addSongtoPlaylist(Playlist playlist, Song song){
@@ -47,8 +53,9 @@ public class SongManager {
         song.setTitle(title);
         song.setArtist(artist);
         song.setGenre(genre);
+        song.setArtwork(SongMetadataReader.getImage(song));
         if (newFile != null) {
-            song.setFile(newFile.toPath());
+            song.setFile(newFile);
         }
 
         Runnable save = () -> {
@@ -62,10 +69,11 @@ public class SongManager {
             return;
         }
 
-        durationReader = new MediaPlayer(song.getMedia());
+        Media songMedia = PlayerManager.getMediaOf(song);
+        durationReader = new MediaPlayer(songMedia);
 
         durationReader.setOnReady(() -> {
-            song.setDuration(song.getMedia().getDuration());
+            song.setDuration(songMedia.getDuration());
             durationReader.dispose();
             save.run();
         });

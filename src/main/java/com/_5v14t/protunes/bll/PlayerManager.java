@@ -131,4 +131,8 @@ public class PlayerManager {
     static public Song getCurrentSong() {
         return currentSong.get();
     }
+
+    static public Media getMediaOf(Song song) {
+        return new Media(song.getFile().toURI().toString());
+    }
 }
