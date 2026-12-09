@@ -28,7 +28,7 @@
 
             <Region HBox.hgrow="ALWAYS" />
 
-            <Label fx:id="lblItemsInSection" style="-fx-opacity: 0.4;" text="30" textFill="WHITE">
+            <Label fx:id="lblItemsInSection" style="-fx-opacity: 0.4;" textFill="WHITE">
                 <font>
                     <Font name="SF Pro Display Regular" size="10" />
                 </font>
