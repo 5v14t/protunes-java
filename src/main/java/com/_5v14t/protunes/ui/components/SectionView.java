@@ -1,7 +1,5 @@
 package com._5v14t.protunes.ui.components;
 
-import com._5v14t.protunes.be.Song;
-import com._5v14t.protunes.bll.PlayerManager;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
@@ -9,11 +7,10 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 
 import java.io.IOException;
-import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Creating a Section view class the represents a section in UI.
@@ -27,7 +24,6 @@ public class SectionView<T> extends StackPane {
     @FXML private Label             lblItemsInSection;
     @FXML private ListView<T>       lstSection;
     @FXML private Button            btnAdd;
-    private PlayerManager           playerManager;
 
     public SectionView() {
         FXMLLoader loader = new FXMLLoader(
@@ -81,23 +77,16 @@ public class SectionView<T> extends StackPane {
         btnAdd.setOnAction(action);
     }
 
-    public void setPlayerManager(PlayerManager playerManager) {
-        this.playerManager = playerManager;
-    }
-
-    public void handleDoubleClick(MouseEvent mouseEvent) {
-        if (mouseEvent.getClickCount() == 2) {
-            if (lstSection.getItems().getFirst() instanceof Song) {
-                Song selectedSong = (Song) lstSection.getSelectionModel().getSelectedItem();
-                List<Song> list = lstSection.getItems().stream().map(Song.class::cast).toList();
-                int startingIndex = list.indexOf(selectedSong);
-                playerManager.setSong(list.get(startingIndex));
-                playerManager.clearQueue();
-
-                list.forEach((song) -> {
-                    if (list.indexOf(song) > startingIndex) playerManager.addToQueue(song);
-                });
+    public void setOnItemDoubleClick(Consumer<T> action) {
+        lstSection.setOnMouseClicked(mouseEvent -> {
+            if (mouseEvent.getClickCount() != 2) {
+                return;
             }
-        }
+
+            T selectedItem = lstSection.getSelectionModel().getSelectedItem();
+            if (selectedItem != null) {
+                action.accept(selectedItem);
+            }
+        });
     }
 }

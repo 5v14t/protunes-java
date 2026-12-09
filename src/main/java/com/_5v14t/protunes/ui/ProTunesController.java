@@ -57,6 +57,7 @@ public class ProTunesController {
         setupColumns();
         sectionPlaylists.setAddAction(event -> createPlaylist());
         sectionPlaylist.getListView().setCellFactory(param -> new SongCell(this::saveOrder));
+        sectionPlaylist.setOnItemDoubleClick(this::playPlaylistSong);
         sectionPlaylists.getListView().getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, newPlaylist) -> {
             showPlaylist(newPlaylist);
         });
@@ -333,17 +334,35 @@ public class ProTunesController {
     // PLAYING MUSIC
     public void handleDoubleClick(MouseEvent mouseEvent) {
         if (mouseEvent.getClickCount() == 2) {
-            if (tableSongs.getItems().getFirst() != null) {
-                Song selectedSong = tableSongs.getSelectionModel().getSelectedItem();
-                List<Song> list = tableSongs.getItems().stream().toList();
-                int startingIndex = list.indexOf(selectedSong);
-                PlayerManager.setSong(list.get(startingIndex));
-                PlayerManager.clearQueue();
+            playSongAndQueueFollowingSongs(
+                    tableSongs.getSelectionModel().getSelectedItem(),
+                    List.copyOf(tableSongs.getItems())
+            );
+        }
+    }
 
-                list.forEach((song) -> {
-                    if (list.indexOf(song) > startingIndex) PlayerManager.addToQueue(song);
-                });
-            }
+    private void playPlaylistSong(Song selectedSong) {
+        playSongAndQueueFollowingSongs(
+                selectedSong,
+                List.copyOf(sectionPlaylist.getListView().getItems())
+        );
+    }
+
+    private void playSongAndQueueFollowingSongs(Song selectedSong, List<Song> songList) {
+        if (selectedSong == null) {
+            return;
+        }
+
+        int startingIndex = songList.indexOf(selectedSong);
+        if (startingIndex < 0) {
+            return;
+        }
+
+        PlayerManager.setSong(selectedSong);
+        PlayerManager.clearQueue();
+
+        for (int index = startingIndex + 1; index < songList.size(); index++) {
+            PlayerManager.addToQueue(songList.get(index));
         }
     }
 }

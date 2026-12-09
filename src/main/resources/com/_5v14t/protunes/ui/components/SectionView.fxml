@@ -36,7 +36,7 @@
 
         </HBox>
 
-        <ListView fx:id="lstSection" onMouseClicked="#handleDoubleClick" prefWidth="155" style="-fx-background-color: transparent;" stylesheets="@css/List.css" VBox.vgrow="ALWAYS" />
+        <ListView fx:id="lstSection" prefWidth="155" style="-fx-background-color: transparent;" stylesheets="@css/List.css" VBox.vgrow="ALWAYS" />
 
     </VBox>
 
