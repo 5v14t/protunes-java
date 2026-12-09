@@ -7,13 +7,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PlaylistDAO {
-    private ConnectionManager cm = new ConnectionManager();
+    private final ConnectionManager connectionManager = new ConnectionManager();
 
 
-
-    public void addNewPlaylist(String name) {
+    public void addPlaylist(String name) {
         String sql = "INSERT INTO Playlists (name) VALUES (?)";
-        try (Connection conn = cm.getConnection();
+        try (Connection conn = connectionManager.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, name);
             ps.executeUpdate();
@@ -23,10 +22,10 @@ public class PlaylistDAO {
 
     }
 
-    public ArrayList<Playlist> getAllPlaylist() {
+    public List<Playlist> getAllPlaylists() {
         String sql = "SELECT * FROM Playlists";
         ArrayList<Playlist> playlists = new ArrayList<>();
-        try (Connection conn = cm.getConnection();
+        try (Connection conn = connectionManager.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
@@ -40,10 +39,10 @@ public class PlaylistDAO {
         return playlists;
     }
 
-    public void updatePlaylistDb(Playlist playlist, String newName) {
+    public void updatePlaylist(Playlist playlist, String newName) {
         String sql = "UPDATE Playlists SET Name = ? WHERE Id = ?";
 
-        try (Connection conn = cm.getConnection();
+        try (Connection conn = connectionManager.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, newName);
             ps.setInt(2, playlist.getId());
@@ -59,7 +58,7 @@ public class PlaylistDAO {
         String deleteLinks = "DELETE FROM PlaylistSongs WHERE PlaylistID = ?";
         String deletePlaylist  = "DELETE FROM Playlists WHERE Id = ?";
 
-        try (Connection conn = cm.getConnection()) {
+        try (Connection conn = connectionManager.getConnection()) {
             conn.setAutoCommit(false);              // both deletes succeed or neither does
             try (PreparedStatement ps1 = conn.prepareStatement(deleteLinks);
                  PreparedStatement ps2 = conn.prepareStatement(deletePlaylist)) {

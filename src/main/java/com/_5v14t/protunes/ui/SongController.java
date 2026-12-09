@@ -10,53 +10,53 @@ import javafx.stage.Stage;
 import java.io.File;
 
 public class SongController {
-    @FXML private TextField lblTitle;
-    @FXML private TextField lblArtist;
-    @FXML private TextField lblGenre;
-    @FXML private TextField filepath;
+    @FXML private TextField titleField;
+    @FXML private TextField artistField;
+    @FXML private TextField genreField;
+    @FXML private TextField filePathField;
 
-    private final SongManager sm = new SongManager();
+    private final SongManager songManager = new SongManager();
     private File selectedFile;
-    private Song songToUpdate; // null means "import new song"
+    private Song songBeingEdited; // null means "import new song"
 
     // Only call this when editing
-    public void setSong(Song song) {
-        this.songToUpdate = song;
-        lblTitle.setText(song.getTitle());
-        lblArtist.setText(song.getArtist());
-        lblGenre.setText(song.getGenre());
-        filepath.setText(String.valueOf(song.getFile().toPath()));
+    public void setSongToEdit(Song song) {
+        this.songBeingEdited = song;
+        titleField.setText(song.getTitle());
+        artistField.setText(song.getArtist());
+        genreField.setText(song.getGenre());
+        filePathField.setText(String.valueOf(song.getFile().toPath()));
     }
 
     @FXML
     private void chooseFile() {
-        FileChooser fc = new FileChooser();
-        fc.setTitle("Select Song");
-        fc.getExtensionFilters().addAll(
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Select Song");
+        fileChooser.getExtensionFilters().addAll(
                 new FileChooser.ExtensionFilter("Song Files", "*.mp3", "*.wav"),
                 new FileChooser.ExtensionFilter("All Files", "*.*")
         );
 
-        File f = fc.showOpenDialog(filepath.getScene().getWindow());
-        if (f != null) {
-            selectedFile = f;
-            filepath.setText(f.getAbsolutePath());
+        File chosenFile = fileChooser.showOpenDialog(filePathField.getScene().getWindow());
+        if (chosenFile != null) {
+            selectedFile = chosenFile;
+            filePathField.setText(chosenFile.getAbsolutePath());
         }
     }
 
     @FXML
     private void save() {
-        if (lblTitle.getText().isBlank()) return;
+        if (titleField.getText().isBlank()) return;
 
-        Stage stage = (Stage) lblTitle.getScene().getWindow();
+        Stage stage = (Stage) titleField.getScene().getWindow();
 
-        if (songToUpdate == null) {
+        if (songBeingEdited == null) {
             if (selectedFile == null) return; // a new song needs a file
-            sm.createNewSong(lblTitle.getText(), lblArtist.getText(),
-                    lblGenre.getText(), selectedFile, stage::close);
+            songManager.createSong(titleField.getText(), artistField.getText(),
+                    genreField.getText(), selectedFile, stage::close);
         } else {
-            sm.editSong(songToUpdate, lblTitle.getText(), lblArtist.getText(),
-                    lblGenre.getText(), selectedFile, stage::close);
+            songManager.updateSong(songBeingEdited, titleField.getText(), artistField.getText(),
+                    genreField.getText(), selectedFile, stage::close);
         }
     }
 }

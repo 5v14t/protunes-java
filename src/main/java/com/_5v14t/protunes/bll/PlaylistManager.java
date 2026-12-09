@@ -5,33 +5,32 @@ import com._5v14t.protunes.be.Song;
 import com._5v14t.protunes.dal.PlaylistDAO;
 import com._5v14t.protunes.dal.PlaylistSongDAO;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class PlaylistManager {
-    private final PlaylistDAO pd = new PlaylistDAO();
+    private final PlaylistDAO playlistDao = new PlaylistDAO();
     private final PlaylistSongDAO playlistSongDao = new PlaylistSongDAO();
 
     public void createPlaylist(String name){
-        pd.addNewPlaylist(name);
+        playlistDao.addPlaylist(name);
     }
 
     public void deletePlaylist(Playlist playlist){
-        pd.deletePlaylist(playlist);
+        playlistDao.deletePlaylist(playlist);
     }
 
-    public List<Song> getSongsOnPlaylist(Playlist playlist){
+    public List<Song> getSongsForPlaylist(Playlist playlist){
         List<Song> songs = playlistSongDao.getSongsForPlaylist(playlist);
         songs.forEach(song -> song.setArtwork(SongMetadataReader.getImage(song)));
         return songs;
     }
 
     public void renamePlaylist(Playlist playlist, String newName){
-        pd.updatePlaylistDb(playlist, newName);
+        playlistDao.updatePlaylist(playlist, newName);
     }
 
-    public ArrayList<Playlist>  getPlaylists(){
-        return pd.getAllPlaylist();
+    public List<Playlist> getPlaylists(){
+        return playlistDao.getAllPlaylists();
     }
 
     public void savePlaylistOrder(Playlist playlist, List<Song> orderedSongs) {

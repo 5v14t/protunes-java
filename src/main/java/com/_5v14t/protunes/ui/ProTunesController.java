@@ -34,54 +34,54 @@ import java.io.IOException;
 import java.util.List;
 
 public class ProTunesController {
-    @FXML private SectionView<Playlist> sectionPlaylists;
-    @FXML private SectionView<Song> sectionPlaylist;
-    @FXML private TableView<Song> tableSongs;
-    @FXML private TableColumn<Song, String> colTitle;
-    @FXML private TableColumn<Song, String> colGenre;
-    @FXML private TableColumn<Song, String> colArtist;
-    @FXML private TableColumn<Song, String> colDuration;
+    @FXML private SectionView<Playlist> playlistsSection;
+    @FXML private SectionView<Song> playlistSongsSection;
+    @FXML private TableView<Song> songsTable;
+    @FXML private TableColumn<Song, String> titleColumn;
+    @FXML private TableColumn<Song, String> genreColumn;
+    @FXML private TableColumn<Song, String> artistColumn;
+    @FXML private TableColumn<Song, String> durationColumn;
     @FXML private PlayerView playerView;
-    @FXML private Label lblItemsInSection;
+    @FXML private Label songCountLabel;
     @FXML private TextField filterField;
 
-    Playlist selectedPlaylist;
-    PlaylistManager pm = new PlaylistManager();
-    SongManager sm = new SongManager();
+    private Playlist selectedPlaylist;
+    private final PlaylistManager playlistManager = new PlaylistManager();
+    private final SongManager songManager = new SongManager();
     private final ObservableList<Song> songs = FXCollections.observableArrayList();
     private final ObservableList<Playlist> playlists = FXCollections.observableArrayList();
     private FilteredList<Song> filteredSongs;
 
     @FXML
     private void initialize() {
-        setupColumns();
-        sectionPlaylists.setAddAction(event -> createPlaylist());
-        sectionPlaylist.getListView().setCellFactory(param -> new SongCell(this::saveOrder));
-        sectionPlaylist.setOnItemDoubleClick(this::playPlaylistSong);
-        sectionPlaylists.getListView().getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, newPlaylist) -> {
-            showPlaylist(newPlaylist);
+        configureSongTableColumns();
+        playlistsSection.setAddAction(event -> createPlaylist());
+        playlistSongsSection.getListView().setCellFactory(ignored -> new SongCell(this::savePlaylistSongOrder));
+        playlistSongsSection.setOnItemDoubleClick(this::playPlaylistSong);
+        playlistsSection.getListView().getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, newPlaylist) -> {
+            showSongsForPlaylist(newPlaylist);
         });
 
         filteredSongs = new FilteredList<>(songs);
         // SortedList keeps the column-header sorting working
         SortedList<Song> sortedSongs = new SortedList<>(filteredSongs);
-        sortedSongs.comparatorProperty().bind(tableSongs.comparatorProperty());
-        tableSongs.setItems(sortedSongs);
+        sortedSongs.comparatorProperty().bind(songsTable.comparatorProperty());
+        songsTable.setItems(sortedSongs);
 
         filterField.textProperty().addListener((obs, oldText, newText) -> {
             String query = newText == null ? "" : newText.trim().toLowerCase();
             filteredSongs.setPredicate(song -> query.isEmpty() || matches(song, query));
         });
 
-        lblItemsInSection.textProperty().bind(Bindings.size(filteredSongs).asString());
-        setupContextMenus();
+        songCountLabel.textProperty().bind(Bindings.size(filteredSongs).asString());
+        configureContextMenus();
 
 
-        // Listener for updating the playlist name, at the top of sectionPlaylist
-        sectionPlaylists.getListView().getSelectionModel().selectedItemProperty().addListener(
+        // Listener for updating the playlist name, at the top of playlistSongsSection
+        playlistsSection.getListView().getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldPlaylist, newPlaylist) -> {
                     if (newPlaylist != null) {
-                        sectionPlaylist.setTitle(newPlaylist.getName());
+                        playlistSongsSection.setTitle(newPlaylist.getName());
                     }
                 }
         );
@@ -89,45 +89,45 @@ public class ProTunesController {
 
 
 
-        sectionPlaylists.getListView().setItems(playlists);
+        playlistsSection.getListView().setItems(playlists);
         loadPlaylists();
         loadSongs();
     }
 
-    private void setupColumns() {
-        colTitle.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTitle()));
-        colArtist.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getArtist()));
-        colGenre.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getGenre()));
-        colDuration.setCellValueFactory(c -> {
-            Duration d = c.getValue().getDuration();
-            if (d == null || d.isUnknown()) return new SimpleStringProperty("");
-            int s = (int) d.toSeconds();
-            return new SimpleStringProperty(String.format("%d:%02d", s / 60, s % 60));
+    private void configureSongTableColumns() {
+        titleColumn.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getTitle()));
+        artistColumn.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getArtist()));
+        genreColumn.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getGenre()));
+        durationColumn.setCellValueFactory(cellData -> {
+            Duration duration = cellData.getValue().getDuration();
+            if (duration == null) return new SimpleStringProperty("");
+            int durationSeconds = (int) duration.toSeconds();
+            return new SimpleStringProperty(String.format("%d:%02d", durationSeconds / 60, durationSeconds % 60));
         });
     }
 
     private void loadPlaylists() {
-        int selected = sectionPlaylists.getListView().getSelectionModel().getSelectedIndex();
-        playlists.setAll(pm.getPlaylists());
-        sectionPlaylists.setItemAmount(playlists.size());
+        int selected = playlistsSection.getListView().getSelectionModel().getSelectedIndex();
+        playlists.setAll(playlistManager.getPlaylists());
+        playlistsSection.setItemAmount(playlists.size());
 
         // setAll clears the selection, so restore it
         if (selected >= 0 && selected < playlists.size()) {
-            sectionPlaylists.getListView().getSelectionModel().select(selected);
+            playlistsSection.getListView().getSelectionModel().select(selected);
         }
     }
 
     private void loadSongs() {
-        songs.setAll(sm.getAllSongs());
+        songs.setAll(songManager.getAllSongs());
         if (selectedPlaylist != null) {
-            showPlaylist(selectedPlaylist); // song titles may have changed or been deleted
+            showSongsForPlaylist(selectedPlaylist); // song titles may have changed or been deleted
         }
     }
 
     // Add context menu for the Playlist view
-    private void setupContextMenus() {
-        tableSongs.setContextMenu(new SongContextMenu(
-                () -> tableSongs.getSelectionModel().getSelectedItem(),
+    private void configureContextMenus() {
+        songsTable.setContextMenu(new SongContextMenu(
+                () -> songsTable.getSelectionModel().getSelectedItem(),
                 this::deleteSong,
                 this::editSong,
                 this::addSongToPlaylist,
@@ -145,68 +145,68 @@ public class ProTunesController {
         ).create());
 
         // FOR PLAYLISTS
-        ContextMenu plMenu = new ContextMenu();
-        MenuItem delete = new MenuItem("Delete");
-        MenuItem rename = new MenuItem("Rename");
-        plMenu.getItems().add(delete);
-        plMenu.getItems().add(rename);
-        delete.setOnAction(event -> {
-            Object selected = sectionPlaylists.getListView().getSelectionModel().getSelectedItem();
-            if (selected instanceof Playlist playlist) {
+        ContextMenu playlistContextMenu = new ContextMenu();
+        MenuItem deletePlaylistItem = new MenuItem("Delete");
+        MenuItem renamePlaylistItem = new MenuItem("Rename");
+        playlistContextMenu.getItems().add(deletePlaylistItem);
+        playlistContextMenu.getItems().add(renamePlaylistItem);
+        deletePlaylistItem.setOnAction(event -> {
+            Object selectedItem = playlistsSection.getListView().getSelectionModel().getSelectedItem();
+            if (selectedItem instanceof Playlist playlist) {
                 deletePlaylist(playlist);
             }});
-        rename.setOnAction(event -> {
-            Object selected = sectionPlaylists.getListView().getSelectionModel().getSelectedItem();
-            if (selected instanceof Playlist) {
+        renamePlaylistItem.setOnAction(event -> {
+            Object selectedItem = playlistsSection.getListView().getSelectionModel().getSelectedItem();
+            if (selectedItem instanceof Playlist) {
                 renamePlaylist();
             }});
-        sectionPlaylists.getListView().setContextMenu(plMenu);
+        playlistsSection.getListView().setContextMenu(playlistContextMenu);
 
         // FOR SONGS ON PLAYLIST
-        ContextMenu linkMenu = new ContextMenu();
-        MenuItem deleteLink = new MenuItem("Delete");
-        linkMenu.getItems().add(deleteLink);
-        deleteLink.setOnAction(event -> {
-            Object selected = sectionPlaylist.getListView().getSelectionModel().getSelectedItem();
-            if (selected instanceof Song song) {
-                removeFromPlaylist(song);
+        ContextMenu playlistSongContextMenu = new ContextMenu();
+        MenuItem removeSongFromPlaylistItem = new MenuItem("Delete");
+        playlistSongContextMenu.getItems().add(removeSongFromPlaylistItem);
+        removeSongFromPlaylistItem.setOnAction(event -> {
+            Object selectedItem = playlistSongsSection.getListView().getSelectionModel().getSelectedItem();
+            if (selectedItem instanceof Song song) {
+                removeSongFromPlaylist(song);
             }});
-        sectionPlaylist.getListView().setContextMenu(linkMenu);
+        playlistSongsSection.getListView().setContextMenu(playlistSongContextMenu);
     }
 
     // METHODS REGARDING SONGS ON PLAYLISTS
     public void addSongToPlaylist(Song song){
-        pm.addSongToPlaylist(selectedPlaylist, song);
-        showPlaylist(selectedPlaylist);
+        playlistManager.addSongToPlaylist(selectedPlaylist, song);
+        showSongsForPlaylist(selectedPlaylist);
     }
 
     public void addSelectedSongToPlaylist(){
-        addSongToPlaylist(tableSongs.getSelectionModel().getSelectedItem());
+        addSongToPlaylist(songsTable.getSelectionModel().getSelectedItem());
     }
 
-    public void removeFromPlaylist(Song song){
+    public void removeSongFromPlaylist(Song song){
         if(selectedPlaylist != null && song != null) {
-            pm.removeSongFromPlaylist(selectedPlaylist, song);
-            showPlaylist(selectedPlaylist);
+            playlistManager.removeSongFromPlaylist(selectedPlaylist, song);
+            showSongsForPlaylist(selectedPlaylist);
         }
     }
 
-    public void showPlaylist(Playlist playlist) {
+    public void showSongsForPlaylist(Playlist playlist) {
         if (playlist == null) {
-            sectionPlaylist.getListView().getItems().clear();
-            sectionPlaylist.setItemAmount(0);
+            playlistSongsSection.getListView().getItems().clear();
+            playlistSongsSection.setItemAmount(0);
             selectedPlaylist = null;
             return;
         }
-        sectionPlaylist.getListView().getItems().setAll(pm.getSongsOnPlaylist(playlist));
+        playlistSongsSection.getListView().getItems().setAll(playlistManager.getSongsForPlaylist(playlist));
         selectedPlaylist = playlist;
-        sectionPlaylist.setItemAmount(sectionPlaylist.getListView().getItems().size());
+        playlistSongsSection.setItemAmount(playlistSongsSection.getListView().getItems().size());
     }
 
-    private void saveOrder() {
+    private void savePlaylistSongOrder() {
         if (selectedPlaylist == null) return;
-        List<Song> ordered = List.copyOf(sectionPlaylist.getListView().getItems());
-        pm.savePlaylistOrder(selectedPlaylist, ordered);
+        List<Song> ordered = List.copyOf(playlistSongsSection.getListView().getItems());
+        playlistManager.savePlaylistOrder(selectedPlaylist, ordered);
     }
 
 
@@ -217,7 +217,7 @@ public class ProTunesController {
             Scene scene = new Scene(loader.load());
             Stage stage = new Stage();
             stage.setScene(scene);
-            stage.initOwner(tableSongs.getScene().getWindow());
+            stage.initOwner(songsTable.getScene().getWindow());
             stage.showAndWait();
             loadSongs();
 
@@ -232,11 +232,11 @@ public class ProTunesController {
         alert.setTitle("Delete Song");
         alert.setHeaderText(null);
         alert.setContentText("Delete \"" + song + "\"?");
-        alert.initOwner(tableSongs.getScene().getWindow());
+        alert.initOwner(songsTable.getScene().getWindow());
 
 
         if (alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
-            sm.deleteSong(song);
+            songManager.deleteSong(song);
             loadSongs();
         }
     }
@@ -245,12 +245,12 @@ public class ProTunesController {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("SongDialog.fxml"));
         try {
             Scene scene = new Scene(loader.load());
-            SongController ctrl = loader.getController();
-            ctrl.setSong(song);
+            SongController songController = loader.getController();
+            songController.setSongToEdit(song);
 
             Stage stage = new Stage();
             stage.setScene(scene);
-            stage.initOwner(tableSongs.getScene().getWindow());
+            stage.initOwner(songsTable.getScene().getWindow());
             stage.showAndWait();
             loadSongs();
         } catch (IOException e) {
@@ -269,7 +269,7 @@ public class ProTunesController {
             Scene scene = new Scene(loader.load());
             Stage stage = new Stage();
             stage.setScene(scene);
-            stage.initOwner(sectionPlaylists.getScene().getWindow());
+            stage.initOwner(playlistsSection.getScene().getWindow());
             stage.showAndWait();
             loadPlaylists();
 
@@ -287,12 +287,12 @@ public class ProTunesController {
             Scene scene = new Scene(loader.load());
             Stage stage = new Stage();
 
-            PlaylistController ctrl = loader.getController();
-            Playlist listToRename = sectionPlaylists.getListView().getSelectionModel().getSelectedItem();
-            ctrl.setPlaylistToRename(listToRename);
+            PlaylistController playlistController = loader.getController();
+            Playlist playlistToRename = playlistsSection.getListView().getSelectionModel().getSelectedItem();
+            playlistController.setPlaylistToEdit(playlistToRename);
 
             stage.setScene(scene);
-            stage.initOwner(sectionPlaylists.getScene().getWindow());
+            stage.initOwner(playlistsSection.getScene().getWindow());
             stage.showAndWait();
             loadPlaylists();
         } catch (IOException e) {
@@ -307,10 +307,10 @@ public class ProTunesController {
         alert.setTitle("Delete playlist");
         alert.setHeaderText(null);
         alert.setContentText("Delete \"" + playlist + "\"?");
-        alert.initOwner(sectionPlaylists.getScene().getWindow());
+        alert.initOwner(playlistsSection.getScene().getWindow());
 
         if (alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
-            pm.deletePlaylist(playlist);   // use whatever your PlaylistManager method is called
+            playlistManager.deletePlaylist(playlist);   // use whatever your PlaylistManager method is called
             loadPlaylists();
         }
 
@@ -335,8 +335,8 @@ public class ProTunesController {
     public void handleDoubleClick(MouseEvent mouseEvent) {
         if (mouseEvent.getClickCount() == 2) {
             playSongAndQueueFollowingSongs(
-                    tableSongs.getSelectionModel().getSelectedItem(),
-                    List.copyOf(tableSongs.getItems())
+                    songsTable.getSelectionModel().getSelectedItem(),
+                    List.copyOf(songsTable.getItems())
             );
         }
     }
@@ -344,7 +344,7 @@ public class ProTunesController {
     private void playPlaylistSong(Song selectedSong) {
         playSongAndQueueFollowingSongs(
                 selectedSong,
-                List.copyOf(sectionPlaylist.getListView().getItems())
+                List.copyOf(playlistSongsSection.getListView().getItems())
         );
     }
 

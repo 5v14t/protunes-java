@@ -8,29 +8,29 @@ import javafx.stage.Stage;
 
 public class PlaylistController {
     @FXML
-    private TextField lblPlaylistTitle;
+    private TextField playlistTitleField;
 
-    private final PlaylistManager pm = new PlaylistManager();
-    private Playlist listToRename; // null means "create new"
+    private final PlaylistManager playlistManager = new PlaylistManager();
+    private Playlist playlistBeingEdited; // null means "create new"
 
     // Only call this when renaming
-    public void setPlaylistToRename(Playlist listToRename) {
-        this.listToRename = listToRename;
-        lblPlaylistTitle.setText(listToRename.getName());
+    public void setPlaylistToEdit(Playlist playlist) {
+        this.playlistBeingEdited = playlist;
+        playlistTitleField.setText(playlist.getName());
     }
 
     @FXML
     private void save() {
-        String title = lblPlaylistTitle.getText();
+        String title = playlistTitleField.getText();
         if (title.isEmpty()) return;
 
-        if (listToRename == null) {
-            pm.createPlaylist(title);
+        if (playlistBeingEdited == null) {
+            playlistManager.createPlaylist(title);
         } else {
-            pm.renamePlaylist(listToRename, title);
+            playlistManager.renamePlaylist(playlistBeingEdited, title);
         }
 
-        Stage stage = (Stage) lblPlaylistTitle.getScene().getWindow();
+        Stage stage = (Stage) playlistTitleField.getScene().getWindow();
         stage.close();
     }
 }

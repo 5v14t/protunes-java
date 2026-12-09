@@ -1,19 +1,19 @@
 package com._5v14t.protunes.dal;
 
 import com._5v14t.protunes.be.Song;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.util.Duration;
 
 import java.io.File;
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class SongDAO {
-    private final ConnectionManager cm = new ConnectionManager();
+    private final ConnectionManager connectionManager = new ConnectionManager();
 
     public void addSong(Song song) {
         String sql = "INSERT INTO Songs (Title, Artist, Genre, Filepath, Duration) VALUES (?, ?, ?, ?, ?)";
-        try (Connection conn = cm.getConnection();
+        try (Connection conn = connectionManager.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, song.getTitle());
             ps.setString(2, song.getArtist());
@@ -30,7 +30,7 @@ public class SongDAO {
     public Song getSongById(int id) {
         String sql = "SELECT * FROM Songs WHERE id = ?";
         Song song = null;
-        try (Connection conn = cm.getConnection();
+        try (Connection conn = connectionManager.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)){
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
@@ -48,10 +48,10 @@ public class SongDAO {
     }
 
 
-    public ObservableList<Song> getAllSongs() {
+    public List<Song> getAllSongs() {
         String sql = "SELECT * FROM Songs";
-        ObservableList<Song> songs = FXCollections.observableArrayList();
-        try (Connection conn = cm.getConnection();
+        List<Song> songs = new ArrayList<>();
+        try (Connection conn = connectionManager.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
@@ -76,7 +76,7 @@ public class SongDAO {
         String deleteLinks = "DELETE FROM PlaylistSongs WHERE SongID = ?";
         String deleteSong  = "DELETE FROM Songs WHERE Id = ?";
 
-        try (Connection conn = cm.getConnection()) {
+        try (Connection conn = connectionManager.getConnection()) {
             conn.setAutoCommit(false);              // both deletes succeed or neither does
             try (PreparedStatement ps1 = conn.prepareStatement(deleteLinks);
                  PreparedStatement ps2 = conn.prepareStatement(deleteSong)) {
@@ -94,10 +94,10 @@ public class SongDAO {
         }
     }
 
-    public void updateDatabaseSong(Song song) {
+    public void updateSong(Song song) {
         String sql = "UPDATE Songs SET Title = ?, Artist = ?, Genre= ?, Filepath= ?, Duration= ? WHERE Id = ?";
 
-        try (Connection conn = cm.getConnection();
+        try (Connection conn = connectionManager.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, song.getTitle());
             ps.setString(2, song.getArtist());
