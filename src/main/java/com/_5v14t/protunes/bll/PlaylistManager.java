@@ -5,6 +5,7 @@ import com._5v14t.protunes.be.Song;
 import com._5v14t.protunes.dal.PlaylistDAO;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class PlaylistManager {
     private final PlaylistDAO pd = new PlaylistDAO();
@@ -30,4 +31,7 @@ public class PlaylistManager {
         return pd.getAllPlaylist();
     }
 
+    public void savePlaylistOrder(Playlist playlist, List<Song> orderedSongs) {
+        pd.saveOrder(playlist, orderedSongs);
+    }
 }

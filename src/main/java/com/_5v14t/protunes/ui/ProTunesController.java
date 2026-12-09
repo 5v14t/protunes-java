@@ -59,7 +59,7 @@ public class ProTunesController {
         sectionPlaylist.setPlayerManager(player);
         sectionPlaylists.setAddAction(event -> createPlaylist());
         playerView.setPlayerManager(player);
-        sectionPlaylist.getListView().setCellFactory(param -> new SongCell());
+        sectionPlaylist.getListView().setCellFactory(param -> new SongCell(this::saveOrder));
         sectionPlaylists.getListView().getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, newPlaylist) -> {
             showPlaylist(newPlaylist);
         });
@@ -87,6 +87,8 @@ public class ProTunesController {
                     }
                 }
         );
+
+
 
 
         sectionPlaylists.getListView().setItems(playlists);
@@ -224,11 +226,19 @@ public class ProTunesController {
     public void showPlaylist(Playlist playlist) {
         if (playlist == null) {
             sectionPlaylist.getListView().getItems().clear();
+            sectionPlaylist.setItemAmount(0);
+            selectedPlaylist = null;
             return;
         }
         sectionPlaylist.getListView().getItems().setAll(pm.getSongsOnPlaylist(playlist));
         selectedPlaylist = playlist;
         sectionPlaylist.setItemAmount(sectionPlaylist.getListView().getItems().size());
+    }
+
+    private void saveOrder() {
+        if (selectedPlaylist == null) return;
+        List<Song> ordered = List.copyOf(sectionPlaylist.getListView().getItems());
+        pm.savePlaylistOrder(selectedPlaylist, ordered);
     }
 
 

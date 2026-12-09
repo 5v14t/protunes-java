@@ -110,13 +110,15 @@ public class SongDAO {
 
 
     public void newLink(Playlist playlist, Song song) {
-        String sql = "INSERT INTO PlaylistSongs (PlaylistID, SongID) VALUES (?, ?)";
+        String sql = "INSERT INTO PlaylistSongs (PlaylistID, SongID, Position) " +
+                "VALUES (?, ?, (SELECT ISNULL(MAX(Position), -1) + 1 FROM PlaylistSongs WHERE PlaylistID = ?))";
 
         try (Connection conn = cm.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setInt(1, playlist.getId());
             ps.setInt(2, song.getId());
+            ps.setInt(3, playlist.getId());
 
             ps.executeUpdate();
 

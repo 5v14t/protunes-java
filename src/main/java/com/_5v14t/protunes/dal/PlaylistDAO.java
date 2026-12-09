@@ -5,6 +5,7 @@ import com._5v14t.protunes.be.Song;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.List;
 
 public class PlaylistDAO {
     private ConnectionManager cm = new ConnectionManager();
@@ -13,7 +14,7 @@ public class PlaylistDAO {
     public ArrayList<Song> SongsToPlaylist(Playlist playlist) {
         ArrayList<Song> songs = new ArrayList<>();
 
-        String sql = "select * from PlaylistSongs where PlaylistID = ?";
+        String sql = "select * from PlaylistSongs where PlaylistID = ? ORDER BY Position";
 
         try (Connection conn = cm.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -28,6 +29,29 @@ public class PlaylistDAO {
             throw new RuntimeException(e);
         }
         return songs;
+    }
+
+    public void saveOrder(Playlist playlist, List<Song> orderedSongs) {
+        String sql = "UPDATE PlaylistSongs SET Position = ? WHERE PlaylistID = ? AND SongID = ?";
+
+        try (Connection conn = cm.getConnection()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                for (int i = 0; i < orderedSongs.size(); i++) {
+                    ps.setInt(1, i);
+                    ps.setInt(2, playlist.getId());
+                    ps.setInt(3, orderedSongs.get(i).getId());
+                    ps.addBatch();
+                }
+                ps.executeBatch();
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public void addNewPlaylist(String name) {

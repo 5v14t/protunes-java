@@ -17,12 +17,14 @@ import javafx.scene.input.TransferMode;
  */
 public class SongCell extends ListCell<Song> {
     private final SongItem songItem = new SongItem();
+    private final Runnable onReordered;
     private static final PseudoClass DROP_ABOVE =
             PseudoClass.getPseudoClass("drop-above");
     private static final PseudoClass DROP_BELOW =
             PseudoClass.getPseudoClass("drop-below");
 
-    public SongCell() {
+    public SongCell(Runnable onReordered) {
+        this.onReordered = onReordered;
         setOnDragDetected(event -> {
             if (isEmpty()) return;
 
@@ -57,6 +59,7 @@ public class SongCell extends ListCell<Song> {
             var items = getListView().getItems();
             var item = items.remove(from);
             items.add(to, item);
+            onReordered.run();
 
             getListView().getSelectionModel().clearAndSelect(to);
             pseudoClassStateChanged(DROP_ABOVE, false);
