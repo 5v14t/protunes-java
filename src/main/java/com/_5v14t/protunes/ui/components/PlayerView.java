@@ -82,7 +82,7 @@ public class PlayerView extends HBox {
                 (observable, oldValue, newValue) -> {
                     if (sldProgressBar.getMax() > 0) {
                         double percent = sldProgressBar.getValue() / sldProgressBar.getMax() * 100;
-                        updateSliderValue(percent);
+                        updateSliderValue(sldProgressBar, percent);
                     }
                 }
         );
@@ -112,14 +112,20 @@ public class PlayerView extends HBox {
     public void handleVolume() {
         sldVolume.setMin(0);
         sldVolume.setMax(1);
-        sldVolume.setValue(0.5);
+        sldVolume.setValue(1.0);
         sldVolume.valueProperty().bindBidirectional(playerManager.volumeProperty());
+        sldVolume.valueProperty().addListener(
+                (observable, oldValue, newValue) -> {
+                    double percent = sldVolume.getValue() / sldVolume.getMax() * 100;
+                    updateSliderValue(sldVolume, percent);
+                }
+        );
     }
 
     public void onReleaseThumb() { playerManager.seek(Duration.millis(sldProgressBar.getValue())); }
 
-    public void updateSliderValue(Double value) {
+    public void updateSliderValue(Slider slider, Double value) {
         String stop = "to right, white " + value + "%, rgba(0,0,0,0.3) " + value + "%";
-        sldProgressBar.lookup(".track").setStyle("-fx-background-color: linear-gradient(" + stop + ")");
+        slider.lookup(".track").setStyle("-fx-background-color: linear-gradient(" + stop + ")");
     }
 }
