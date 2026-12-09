@@ -15,3 +15,16 @@
     -fx-background-color: rgba(255, 255, 255, 0.1);
 }
 
+.list-view .scroll-bar:horizontal {
+    -fx-opacity: 0;
+    -fx-pref-height: 0;
+    -fx-max-height: 0;
+}
+
+.list-view .scroll-bar:vertical {
+    -fx-opacity: 0;
+    -fx-pref-width: 0;
+    -fx-max-width: 0;
+}
+
+.list-view .list-cell { -fx-pref-width: 0; }
