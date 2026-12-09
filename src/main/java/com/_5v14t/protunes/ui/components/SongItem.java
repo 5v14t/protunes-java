@@ -12,9 +12,9 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 
 public class SongItem extends HBox {
-    @FXML private ImageView imgCover;
-    @FXML private Label     lblTitle;
-    @FXML private Label     lblArtist;
+    @FXML private ImageView coverImageView;
+    @FXML private Label titleLabel;
+    @FXML private Label artistLabel;
 
     public SongItem() {
         FXMLLoader loader = new FXMLLoader(
@@ -32,18 +32,18 @@ public class SongItem extends HBox {
     }
 
     public String getTitle() {
-        return lblTitle.getText();
+        return titleLabel.getText();
     }
 
     public void setTitle(String title) {
-        lblTitle.setText(title);
+        titleLabel.setText(title);
     }
 
     public void setArtist(String artist) {
-        lblArtist.setText(artist);
+        artistLabel.setText(artist);
     }
 
     public void setCover(BufferedImage cover) {
-        imgCover.setImage(cover == null ? null : SwingFXUtils.toFXImage(cover, null));
+        coverImageView.setImage(cover == null ? null : SwingFXUtils.toFXImage(cover, null));
     }
 }
