@@ -27,7 +27,7 @@
         <HBox minWidth="200.0" spacing="8.0">
             <SectionView fx:id="sectionPlaylist" showButton="false" title="Playlist Name" HBox.hgrow="ALWAYS" />
         </HBox>
-         <Button cache="true" ellipsisString="" maxHeight="1.7976931348623157E308" maxWidth="-Infinity" minWidth="-Infinity" onAction="#addSongToPlaylist" prefWidth="30.0" style="-fx-background-color: #7B7B98; -fx-background-radius: 7;" text="􀄪" textOverrun="LEADING_WORD_ELLIPSIS">
+         <Button cache="true" ellipsisString="" maxHeight="1.7976931348623157E308" maxWidth="-Infinity" minWidth="-Infinity" onAction="#addSelectedSongToPlaylist" prefWidth="30.0" style="-fx-background-color: #7B7B98; -fx-background-radius: 7;" text="􀄪" textOverrun="LEADING_WORD_ELLIPSIS">
         <font>
            <Font name="SF Pro Text Bold" size="11.0" />
         </font>

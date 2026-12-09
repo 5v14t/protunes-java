@@ -3,9 +3,13 @@ package com._5v14t.protunes.ui.components;
 import com._5v14t.protunes.bll.PlayerManager;
 import javafx.beans.binding.Bindings;
 import javafx.embed.swing.SwingFXUtils;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
+import javafx.geometry.Side;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.image.ImageView;
@@ -15,15 +19,19 @@ import javafx.util.Duration;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.net.URL;
+import java.util.ResourceBundle;
 
-public class PlayerView extends HBox {
+public class PlayerView extends HBox implements Initializable {
     @FXML private Button      btnPlayPause;
     @FXML private ImageView   imgCover;
     @FXML private Label       lblSongTitle;
     @FXML private Label       lblSongArtist;
     @FXML private Slider      sldProgressBar;
     @FXML private Slider      sldVolume;
-    private PlayerManager     playerManager;
+    @FXML private Button      btnMore;
+
+    private ContextMenu songMenu;
 
 
     public PlayerView() {
@@ -39,40 +47,36 @@ public class PlayerView extends HBox {
         }
     }
 
-    public void setPlayerManager(PlayerManager player) {
-        this.playerManager = player;
-        initializeBinding();
-    }
-
-    private void initializeBinding() {
-        lblSongTitle.textProperty().bind(playerManager.titleProperty());
-        lblSongArtist.textProperty().bind(playerManager.artistProperty());
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+        lblSongTitle.textProperty().bind(PlayerManager.titleProperty());
+        lblSongArtist.textProperty().bind(PlayerManager.artistProperty());
         imgCover.imageProperty().bind(
                 Bindings.createObjectBinding(
                         () -> {
-                            BufferedImage artwork = playerManager.artworkProperty().get();
+                            BufferedImage artwork = PlayerManager.artworkProperty().get();
                             return artwork == null ? null : SwingFXUtils.toFXImage(artwork, null);
                         },
-                        playerManager.artworkProperty()
+                        PlayerManager.artworkProperty()
                 )
         );
         sldProgressBar.maxProperty().bind(
                 Bindings.createObjectBinding(
                         () -> {
-                            Duration duration = playerManager.totalDurationProperty().get();
+                            Duration duration = PlayerManager.totalDurationProperty().get();
                             return duration == null || duration.isUnknown() ? 0.0 : duration.toMillis();
                         },
-                        playerManager.totalDurationProperty()
+                        PlayerManager.totalDurationProperty()
                 )
         );
-        playerManager.progressProperty().addListener(
+        PlayerManager.progressProperty().addListener(
             (observable, oldValue, newValue) -> {
                 if (!sldProgressBar.isPressed()) {
                     sldProgressBar.setValue(newValue.toMillis());
                 }
             }
         );
-        playerManager.statusProperty().addListener(
+        PlayerManager.statusProperty().addListener(
                 (observable, oldStatus, newStatus) -> {
                     if (newStatus == MediaPlayer.Status.PLAYING) btnPlayPause.setText("\uDBC0\uDE86");
                     else btnPlayPause.setText("\uDBC0\uDE84");
@@ -91,29 +95,33 @@ public class PlayerView extends HBox {
     }
 
     public void backwardBtnClicked() {
-        if (sldProgressBar.getValue() < 6000) playerManager.playPrevious();
-        else playerManager.startFromBeginning();
+        if (sldProgressBar.getValue() < 6000) PlayerManager.playPrevious();
+        else PlayerManager.startFromBeginning();
     }
 
     public void playBtnClicked() {
-        playerManager.togglePlayback();
+        PlayerManager.togglePlayback();
     }
 
     public void forwardBtnClicked() {
-        playerManager.playNextSong();
+        PlayerManager.playNextSong();
     }
 
-    // TODO
-    public void showMore() {
-        // show options to add the song to a playlist
+    public void setSongMenu(ContextMenu songMenu) {
+        this.songMenu = songMenu;
     }
 
+    @FXML
+    private void showMore(ActionEvent event) {
+        if (songMenu != null) {
+            songMenu.show(btnMore, Side.TOP, 0, 0);
+        }
+    }
 
     public void handleVolume() {
         sldVolume.setMin(0);
         sldVolume.setMax(1);
-        sldVolume.setValue(1.0);
-        sldVolume.valueProperty().bindBidirectional(playerManager.volumeProperty());
+        sldVolume.valueProperty().bindBidirectional(PlayerManager.volumeProperty());
         sldVolume.valueProperty().addListener(
                 (observable, oldValue, newValue) -> {
                     double percent = sldVolume.getValue() / sldVolume.getMax() * 100;
@@ -122,7 +130,7 @@ public class PlayerView extends HBox {
         );
     }
 
-    public void onReleaseThumb() { playerManager.seek(Duration.millis(sldProgressBar.getValue())); }
+    public void onReleaseThumb() { PlayerManager.seek(Duration.millis(sldProgressBar.getValue())); }
 
     public void updateSliderValue(Slider slider, Double value) {
         String stop = "to right, white " + value + "%, rgba(0,0,0,0.3) " + value + "%";

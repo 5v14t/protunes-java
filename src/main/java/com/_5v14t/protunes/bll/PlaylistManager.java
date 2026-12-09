@@ -14,7 +14,6 @@ public class PlaylistManager {
         pd.addNewPlaylist(name);
     }
 
-
     public void deletePlaylist(Playlist playlist){
         pd.deletePlaylist(playlist);
     }

@@ -13,43 +13,37 @@ import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer.Status;
 
 public class PlayerManager {
-    private MediaPlayer                         mediaPlayer;
-    private final ObjectProperty<Song>          currentSong = new SimpleObjectProperty<>();
-    private final StringProperty                title = new SimpleStringProperty();
-    private final StringProperty                artist = new SimpleStringProperty();
-    private final ObjectProperty<Duration>      progress = new SimpleObjectProperty<>(Duration.ZERO);
-    private final ObjectProperty<BufferedImage> artwork = new SimpleObjectProperty<>();
-    private final ObjectProperty<Duration>      totalDuration = new SimpleObjectProperty<>();
-    private final ObjectProperty<Status>        status = new SimpleObjectProperty<>();
-    private final DoubleProperty                volume = new SimpleDoubleProperty(0.5);
+    static private MediaPlayer                         mediaPlayer;
+    static private final ObjectProperty<Song>          currentSong = new SimpleObjectProperty<>();
+    static private final StringProperty                title = new SimpleStringProperty();
+    static private final StringProperty                artist = new SimpleStringProperty();
+    static private final ObjectProperty<Duration>      progress = new SimpleObjectProperty<>(Duration.ZERO);
+    static private final ObjectProperty<BufferedImage> artwork = new SimpleObjectProperty<>();
+    static private final ObjectProperty<Duration>      totalDuration = new SimpleObjectProperty<>();
+    static private final ObjectProperty<Status>        status = new SimpleObjectProperty<>();
+    static private final DoubleProperty                volume = new SimpleDoubleProperty(1.0);
 
-    private List<Song>                          queue = new ArrayList<>();
-    private List<Song>                          history = new ArrayList<>();
+    static private List<Song>                          queue = new ArrayList<>();
+    static private List<Song>                          history = new ArrayList<>();
 
-
-    public PlayerManager() {
-        this.currentSong.addListener(
-                ((observable, oldValue, newValue) -> loadSong(newValue))
-        );
-    }
-
-    private void loadSong(Song song) {
+    private static void loadSong(Song song) {
+        currentSong.set(song);
         Media media = new Media(song.getFile().toURI().toString());
         if (mediaPlayer != null) mediaPlayer.stop();
         mediaPlayer = new MediaPlayer(media);
-        mediaPlayer.setOnEndOfMedia(this::onEndOfMedia);
+        mediaPlayer.setOnEndOfMedia(PlayerManager::onEndOfMedia);
         status.bind(mediaPlayer.statusProperty());
 
         mediaPlayer.volumeProperty().bind(volume);
-        this.title.set(song.getTitle());
-        this.artist.set(song.getArtist());
-        this.progress.bind(mediaPlayer.currentTimeProperty());
-        this.artwork.set(song.getArtwork());
-        this.totalDuration.bind(mediaPlayer.totalDurationProperty());
+        title.set(song.getTitle());
+        artist.set(song.getArtist());
+        progress.bind(mediaPlayer.currentTimeProperty());
+        artwork.set(song.getArtwork());
+        totalDuration.bind(mediaPlayer.totalDurationProperty());
         mediaPlayer.play();
     }
 
-    public void togglePlayback() {
+    static public void togglePlayback() {
         if (mediaPlayer == null) return;
         if (mediaPlayer.getStatus() == MediaPlayer.Status.PLAYING) {
             mediaPlayer.pause();
@@ -58,76 +52,83 @@ public class PlayerManager {
         }
     }
 
-    public void setSong (Song song) {
+    static public void setSong (Song song) {
         if (song == null) return;
-        this.currentSong.set(song);
+        loadSong(song);
     }
 
-    public StringProperty titleProperty() {
+    static public StringProperty titleProperty() {
         return title;
     }
 
-    public StringProperty artistProperty() {
+    static public StringProperty artistProperty() {
         return artist;
     }
 
-    public ObjectProperty<Duration> progressProperty() {
+    static public ObjectProperty<Duration> progressProperty() {
         return progress;
     }
 
-    public ObjectProperty<Duration> totalDurationProperty() {
+    static public ObjectProperty<Duration> totalDurationProperty() {
         return totalDuration;
     }
 
-    public ObjectProperty<BufferedImage> artworkProperty() {
+    static public ObjectProperty<BufferedImage> artworkProperty() {
         return artwork;
     }
 
-    public void seek(Duration seekTime) {
+    static public void seek(Duration seekTime) {
         if (mediaPlayer == null) return;
         mediaPlayer.seek(seekTime);
     }
 
-    public ReadOnlyObjectProperty<MediaPlayer.Status> statusProperty() {
-        return this.status;
+    static public ReadOnlyObjectProperty<MediaPlayer.Status> statusProperty() {
+        return status;
     }
 
-    public void addToQueue(Song song) {
+    static public void addToQueue(Song song) {
         queue.add(song);
 
         if (mediaPlayer == null || mediaPlayer.getStatus() == Status.STOPPED) playNextSong();
     }
 
-    public void queueNext(Song song) {
+    static public void queueNext(Song song) {
         queue.addFirst(song);
     }
 
-    public void clearQueue() {
+    static public void clearQueue() {
         queue = new ArrayList<>();
     }
 
-    private void onEndOfMedia() {
+    static private void onEndOfMedia() {
         if (queue.isEmpty()) mediaPlayer.stop();
         else playNextSong();
     }
 
-    public void playPrevious() {
+    static public void playPrevious() {
         if (history.isEmpty()) return;
 
         queue.addFirst(currentSong.get());
-        setSong(history.removeLast());
+        loadSong(history.removeLast());
     }
 
-    public void playNextSong() {
-        if (queue.isEmpty()) return;   // nothing to skip to
+    static public void playNextSong() {
+        if (queue.isEmpty()) {
+            mediaPlayer.stop();
+            return;
+        }   // nothing to skip to
 
         if (currentSong.get() != null) history.add(currentSong.get());
-        setSong(queue.removeFirst());
+        loadSong(queue.removeFirst());
     }
 
-    public void startFromBeginning() {
+    static public void startFromBeginning() {
         loadSong(currentSong.get());
     }
 
-    public DoubleProperty volumeProperty() { return volume; }
+    static public DoubleProperty volumeProperty() { return volume; }
+
+    static public Song getCurrentSong() {
+        return currentSong.get();
+    }
 }
