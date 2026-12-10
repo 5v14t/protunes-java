@@ -13,7 +13,20 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
+/**
+ * Reads useful information that is stored inside supported song files.
+ *
+ * <p>At the moment it looks for embedded cover artwork and can ask the player
+ * for a song's length. When artwork is absent or cannot be read, it returns
+ * no image instead of preventing the song from being used.</p>
+ */
 public class SongMetadataReader {
+    /**
+     * Looks for embedded cover artwork in a song file.
+     *
+     * @param song the song whose file should be checked
+     * @return the embedded artwork, or {@code null} when no readable artwork is available
+     */
     static public BufferedImage getImage(Song song) {
         File songFile = song.getFile();
         if (!songFile.exists()) return null;
@@ -35,6 +48,13 @@ public class SongMetadataReader {
         }
     }
 
+    /**
+     * Checks whether the beginning of a file looks like artwork information
+     * that this reader understands.
+     *
+     * @param header the first bytes read from the song file
+     * @return {@code true} when the header can be read by this class; otherwise {@code false}
+     */
     static private boolean isValidHeader(byte[] header) {
         return header.length == 10
                 && header[0] == 'I'
@@ -44,6 +64,14 @@ public class SongMetadataReader {
                 && (header[5] & 0xC0) == 0;
     }
 
+    /**
+     * Searches the song's stored information for the first usable cover image.
+     *
+     * @param metadata the information read from the song file
+     * @param version the recognized format version for that information
+     * @return the cover image when one is found, or {@code null} when none is available
+     * @throws IOException when an image is found but cannot be read
+     */
     static private BufferedImage findImage(byte[] metadata, int version)
             throws IOException {
 
@@ -79,6 +107,15 @@ public class SongMetadataReader {
         return null;
     }
 
+    /**
+     * Reads one embedded artwork section and turns it into an image.
+     *
+     * @param data the stored song information containing the artwork
+     * @param start the first position of the artwork section
+     * @param end the position immediately after the artwork section
+     * @return the decoded artwork, or {@code null} when the section has no usable image
+     * @throws IOException when the image cannot be read
+     */
     static private BufferedImage extractImage(byte[] data, int start, int end)
             throws IOException {
 
@@ -112,6 +149,14 @@ public class SongMetadataReader {
         ));
     }
 
+    /**
+     * Converts four stored size values into one ordinary number.
+     *
+     * @param bytes the values that describe a size
+     * @param offset the position at which the size begins
+     * @param bits the number of meaningful bits in each value
+     * @return the size described by the four values
+     */
     static private int readSize(byte[] bytes, int offset, int bits) {
         int size = 0;
         int mask = (1 << bits) - 1;
@@ -123,6 +168,12 @@ public class SongMetadataReader {
         return size;
     }
 
+    /**
+     * Returns the playing length currently reported for a song file.
+     *
+     * @param song the song whose length should be requested
+     * @return the duration reported for the song
+     */
     static public Duration getSongDuration(Song song) {
         return PlayerManager.getMediaOf(song).getDuration();
     }

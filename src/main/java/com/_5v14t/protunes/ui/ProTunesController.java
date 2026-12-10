@@ -33,6 +33,13 @@ import javafx.util.Duration;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * Controls the main ProTunes window.
+ *
+ * <p>The controller connects the song table, playlist sections, dialogs,
+ * search field, context menus, and player actions so that user choices are
+ * reflected across the screen.</p>
+ */
 public class ProTunesController {
     @FXML private SectionView<Playlist> playlistsSection;
     @FXML private SectionView<Song> playlistSongsSection;
@@ -52,6 +59,12 @@ public class ProTunesController {
     private final ObservableList<Playlist> playlists = FXCollections.observableArrayList();
     private FilteredList<Song> filteredSongs;
 
+    /**
+     * Connects the main layout to its data, controls, and user actions.
+     *
+     * <p>This method runs when the main window is loaded. It prepares the
+     * table, playlist sections, search, context menus, and initial lists.</p>
+     */
     @FXML
     private void initialize() {
         configureSongTableColumns();
@@ -94,6 +107,9 @@ public class ProTunesController {
         loadSongs();
     }
 
+    /**
+     * Sets up the song-table columns and formats each song's duration for display.
+     */
     private void configureSongTableColumns() {
         titleColumn.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getTitle()));
         artistColumn.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getArtist()));
@@ -106,6 +122,9 @@ public class ProTunesController {
         });
     }
 
+    /**
+     * Reloads the playlist list while keeping the user's current selection when possible.
+     */
     private void loadPlaylists() {
         int selected = playlistsSection.getListView().getSelectionModel().getSelectedIndex();
         playlists.setAll(playlistManager.getPlaylists());
@@ -117,6 +136,9 @@ public class ProTunesController {
         }
     }
 
+    /**
+     * Reloads the song table and refreshes the open playlist when one is selected.
+     */
     private void loadSongs() {
         songs.setAll(songManager.getAllSongs());
         if (selectedPlaylist != null) {
@@ -124,7 +146,9 @@ public class ProTunesController {
         }
     }
 
-    // Add context menu for the Playlist view
+    /**
+     * Creates the right-click menus used for songs, playlists, and the player.
+     */
     private void configureContextMenus() {
         songsTable.setContextMenu(new SongContextMenu(
                 () -> songsTable.getSelectionModel().getSelectedItem(),
@@ -174,16 +198,28 @@ public class ProTunesController {
         playlistSongsSection.getListView().setContextMenu(playlistSongContextMenu);
     }
 
-    // METHODS REGARDING SONGS ON PLAYLISTS
+    /**
+     * Adds a song to the selected playlist and refreshes that playlist's list.
+     *
+     * @param song the song to add to the selected playlist
+     */
     public void addSongToPlaylist(Song song){
         playlistManager.addSongToPlaylist(selectedPlaylist, song);
         showSongsForPlaylist(selectedPlaylist);
     }
 
+    /**
+     * Adds the song currently selected in the song table to the selected playlist.
+     */
     public void addSelectedSongToPlaylist(){
         addSongToPlaylist(songsTable.getSelectionModel().getSelectedItem());
     }
 
+    /**
+     * Removes a song from the selected playlist and refreshes the displayed list.
+     *
+     * @param song the song to remove from the selected playlist
+     */
     public void removeSongFromPlaylist(Song song){
         if(selectedPlaylist != null && song != null) {
             playlistManager.removeSongFromPlaylist(selectedPlaylist, song);
@@ -191,6 +227,14 @@ public class ProTunesController {
         }
     }
 
+    /**
+     * Shows the songs for one playlist in the playlist-song section.
+     *
+     * <p>When no playlist is supplied, the section is cleared and no playlist
+     * remains selected.</p>
+     *
+     * @param playlist the playlist to show, or {@code null} to clear the section
+     */
     public void showSongsForPlaylist(Playlist playlist) {
         if (playlist == null) {
             playlistSongsSection.getListView().getItems().clear();
@@ -203,6 +247,9 @@ public class ProTunesController {
         playlistSongsSection.setItemAmount(playlistSongsSection.getListView().getItems().size());
     }
 
+    /**
+     * Saves the current drag-and-drop order of the selected playlist's songs.
+     */
     private void savePlaylistSongOrder() {
         if (selectedPlaylist == null) return;
         List<Song> ordered = List.copyOf(playlistSongsSection.getListView().getItems());
@@ -210,7 +257,9 @@ public class ProTunesController {
     }
 
 
-    // METHODS REGARDING MANAGING SONGS
+    /**
+     * Opens the window for adding a song and refreshes the table afterward.
+     */
     public void addSong() {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("SongDialog.fxml"));
         try {
@@ -227,6 +276,11 @@ public class ProTunesController {
 
     }
 
+    /**
+     * Asks the user to confirm deletion of a song, then removes it when confirmed.
+     *
+     * @param song the song the user wants to delete
+     */
     public void deleteSong(Song song) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Delete Song");
@@ -241,6 +295,11 @@ public class ProTunesController {
         }
     }
 
+    /**
+     * Opens the song-editing window with the selected song's current details.
+     *
+     * @param song the song to edit
+     */
     public void editSong(Song song) {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("SongDialog.fxml"));
         try {
@@ -262,7 +321,9 @@ public class ProTunesController {
     }
 
 
-    // METHODS REGARDING MANAGING PLAYLISTS
+    /**
+     * Opens the window for creating a playlist and refreshes the playlist list afterward.
+     */
     public void createPlaylist() {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("PlaylistDialog.fxml"));
         try {
@@ -281,6 +342,9 @@ public class ProTunesController {
 
     }
 
+    /**
+     * Opens the rename window for the currently selected playlist.
+     */
     public void renamePlaylist() {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("PlaylistDialog.fxml"));
         try {
@@ -301,7 +365,11 @@ public class ProTunesController {
 
     }
 
-    // TODO
+    /**
+     * Asks the user to confirm deletion of a playlist, then removes it when confirmed.
+     *
+     * @param playlist the playlist the user wants to delete
+     */
     public void deletePlaylist(Playlist playlist) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Delete playlist");
@@ -317,6 +385,16 @@ public class ProTunesController {
     }
 
 
+    /**
+     * Checks whether a song contains every word from a search query.
+     *
+     * <p>The title, artist, and genre are searched together, so a user can
+     * find a song using any combination of those details.</p>
+     *
+     * @param song the song to check
+     * @param query the prepared search text
+     * @return {@code true} when the song matches every search word; otherwise {@code false}
+     */
     private boolean matches(Song song, String query) {
         String text = (nullToEmpty(song.getTitle()) + " "
                 + nullToEmpty(song.getArtist()) + " "
@@ -327,11 +405,21 @@ public class ProTunesController {
         return true;
     }
 
+    /**
+     * Replaces a missing text value with an empty string for safe searching.
+     *
+     * @param s the text value to prepare
+     * @return the original text, or an empty string when the value is {@code null}
+     */
     private String nullToEmpty(String s) {
         return s == null ? "" : s;
     }
 
-    // PLAYING MUSIC
+    /**
+     * Starts the song double-clicked in the main table and queues the songs below it.
+     *
+     * @param mouseEvent the click that occurred in the main song table
+     */
     public void handleDoubleClick(MouseEvent mouseEvent) {
         if (mouseEvent.getClickCount() == 2) {
             playSongAndQueueFollowingSongs(
@@ -341,6 +429,11 @@ public class ProTunesController {
         }
     }
 
+    /**
+     * Starts a song double-clicked in a playlist and queues the remaining playlist songs.
+     *
+     * @param selectedSong the playlist song selected by the user
+     */
     private void playPlaylistSong(Song selectedSong) {
         playSongAndQueueFollowingSongs(
                 selectedSong,
@@ -348,6 +441,12 @@ public class ProTunesController {
         );
     }
 
+    /**
+     * Starts one song and replaces the waiting queue with every song after it.
+     *
+     * @param selectedSong the song that should start playing
+     * @param songList the ordered list from which following songs should be queued
+     */
     private void playSongAndQueueFollowingSongs(Song selectedSong, List<Song> songList) {
         if (selectedSong == null) {
             return;

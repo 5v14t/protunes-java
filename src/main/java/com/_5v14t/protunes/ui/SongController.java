@@ -9,6 +9,12 @@ import javafx.stage.Stage;
 
 import java.io.File;
 
+/**
+ * Controls the window used to add a new song or edit an existing one.
+ *
+ * <p>It keeps the entered details and selected file together, then asks the
+ * song manager to create or update the song when the user saves.</p>
+ */
 public class SongController {
     @FXML private TextField titleField;
     @FXML private TextField artistField;
@@ -19,7 +25,14 @@ public class SongController {
     private File selectedFile;
     private Song songBeingEdited; // null means "import new song"
 
-    // Only call this when editing
+    /**
+     * Prepares this window to edit an existing song.
+     *
+     * <p>The current song details are copied into the fields so the user can
+     * change only what is needed.</p>
+     *
+     * @param song the existing song to edit
+     */
     public void setSongToEdit(Song song) {
         this.songBeingEdited = song;
         titleField.setText(song.getTitle());
@@ -28,6 +41,12 @@ public class SongController {
         filePathField.setText(String.valueOf(song.getFile().toPath()));
     }
 
+    /**
+     * Opens a file chooser and remembers the audio file selected by the user.
+     *
+     * <p>If the user cancels the chooser, the current selection is left
+     * unchanged.</p>
+     */
     @FXML
     private void chooseFile() {
         FileChooser fileChooser = new FileChooser();
@@ -44,6 +63,13 @@ public class SongController {
         }
     }
 
+    /**
+     * Saves the entered song details.
+     *
+     * <p>For a new song, a title and audio file are required. For an existing
+     * song, the chosen file is optional and the window closes after the save
+     * finishes.</p>
+     */
     @FXML
     private void save() {
         if (titleField.getText().isBlank()) return;

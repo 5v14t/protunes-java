@@ -8,9 +8,20 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Saves and retrieves songs from the ProTunes data store.
+ *
+ * <p>This class turns saved song details into {@link Song} objects and keeps
+ * song deletion, including removal from playlists, as one complete action.</p>
+ */
 public class SongDAO {
     private final ConnectionManager connectionManager = new ConnectionManager();
 
+    /**
+     * Saves a new song using its current title, artist, genre, file, and duration.
+     *
+     * @param song the song to add to the saved collection
+     */
     public void addSong(Song song) {
         String sql = "INSERT INTO Songs (Title, Artist, Genre, Filepath, Duration) VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = connectionManager.getConnection();
@@ -27,6 +38,12 @@ public class SongDAO {
         }
     }
 
+    /**
+     * Finds one saved song by its identifier.
+     *
+     * @param id the identifier of the song to load
+     * @return the matching song, or {@code null} when no song has that identifier
+     */
     public Song getSongById(int id) {
         String sql = "SELECT * FROM Songs WHERE id = ?";
         Song song = null;
@@ -48,6 +65,11 @@ public class SongDAO {
     }
 
 
+    /**
+     * Loads every saved song.
+     *
+     * @return a list of all saved songs
+     */
     public List<Song> getAllSongs() {
         String sql = "SELECT * FROM Songs";
         List<Song> songs = new ArrayList<>();
@@ -72,6 +94,14 @@ public class SongDAO {
     }
 
 
+    /**
+     * Deletes a song and removes every playlist entry that refers to it.
+     *
+     * <p>The method keeps both parts together so a failed deletion does not
+     * leave a playlist pointing at a missing song.</p>
+     *
+     * @param song the song to delete
+     */
     public void deleteSong(Song song) {
         String deleteLinks = "DELETE FROM PlaylistSongs WHERE SongID = ?";
         String deleteSong  = "DELETE FROM Songs WHERE Id = ?";
@@ -94,6 +124,11 @@ public class SongDAO {
         }
     }
 
+    /**
+     * Saves the current details of an existing song.
+     *
+     * @param song the song whose saved details should be replaced
+     */
     public void updateSong(Song song) {
         String sql = "UPDATE Songs SET Title = ?, Artist = ?, Genre= ?, Filepath= ?, Duration= ? WHERE Id = ?";
 
@@ -114,6 +149,12 @@ public class SongDAO {
 
 
 
+    /**
+     * Turns a saved file name into the local file location used by ProTunes.
+     *
+     * @param path the saved file name or path
+     * @return the matching local file, or {@code null} when no path was saved
+     */
     private File toFile(String path) {
         return path == null ? null : new File("songs", new File(path).getName());
     }

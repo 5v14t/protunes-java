@@ -6,10 +6,22 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Saves and retrieves the basic details of playlists.
+ *
+ * <p>This class handles playlist names and deletion. The separate
+ * {@link PlaylistSongDAO} class handles which songs belong to a playlist and
+ * their order.</p>
+ */
 public class PlaylistDAO {
     private final ConnectionManager connectionManager = new ConnectionManager();
 
 
+    /**
+     * Saves a new empty playlist.
+     *
+     * @param name the name to store for the new playlist
+     */
     public void addPlaylist(String name) {
         String sql = "INSERT INTO Playlists (name) VALUES (?)";
         try (Connection conn = connectionManager.getConnection();
@@ -22,6 +34,11 @@ public class PlaylistDAO {
 
     }
 
+    /**
+     * Loads every saved playlist.
+     *
+     * @return a list containing all saved playlists
+     */
     public List<Playlist> getAllPlaylists() {
         String sql = "SELECT * FROM Playlists";
         ArrayList<Playlist> playlists = new ArrayList<>();
@@ -39,6 +56,12 @@ public class PlaylistDAO {
         return playlists;
     }
 
+    /**
+     * Replaces a playlist's saved name.
+     *
+     * @param playlist the playlist whose name should change
+     * @param newName the replacement name to save
+     */
     public void updatePlaylist(Playlist playlist, String newName) {
         String sql = "UPDATE Playlists SET Name = ? WHERE Id = ?";
 
@@ -54,6 +77,14 @@ public class PlaylistDAO {
     }
 
 
+    /**
+     * Deletes a playlist and the entries that connect songs to it.
+     *
+     * <p>The method keeps the playlist and its song membership together: if
+     * the complete deletion cannot finish, no partial deletion is kept.</p>
+     *
+     * @param playlist the playlist to delete
+     */
     public void deletePlaylist(Playlist playlist) {
         String deleteLinks = "DELETE FROM PlaylistSongs WHERE PlaylistID = ?";
         String deletePlaylist  = "DELETE FROM Playlists WHERE Id = ?";

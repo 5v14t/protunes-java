@@ -8,12 +8,11 @@ import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
 
 /**
- * This class is created to replace the usual cell in JavaFX ListView.
- * We want to display not just a random cell, but specifically desined cell SongItem.
- * SongItem is the design for our cell, and this class is an actual implemenattion
- * of that cell.
- * This class has to be called by JavaFX itself by using this class in a cellFactory when creating a ListView,
- * to let ListView know, that every new cell, has to be of this type.
+ * Displays one song in a playlist list and lets the user drag it to a new position.
+ *
+ * <p>Each cell uses a {@link SongItem} for its artwork and text. When a song
+ * is dropped in a new position, the supplied action is called so the playlist
+ * can save the new order.</p>
  */
 public class SongCell extends ListCell<Song> {
     private final SongItem songItem = new SongItem();
@@ -23,6 +22,11 @@ public class SongCell extends ListCell<Song> {
     private static final PseudoClass DROP_BELOW =
             PseudoClass.getPseudoClass("drop-below");
 
+    /**
+     * Creates a reorderable song cell.
+     *
+     * @param onReordered the action to run after a song has been moved
+     */
     public SongCell(Runnable onReordered) {
         this.onReordered = onReordered;
         setOnDragDetected(event -> {
@@ -96,6 +100,12 @@ public class SongCell extends ListCell<Song> {
         });
     }
 
+    /**
+     * Refreshes this cell to show the supplied song or clears it when empty.
+     *
+     * @param song the song to display in this cell
+     * @param empty {@code true} when the cell should display no song
+     */
     @Override
     protected void updateItem(Song song, boolean empty) {
         super.updateItem(song, empty);
